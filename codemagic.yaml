@@ -19,7 +19,7 @@ workflows:
       vars:
         XCODE_PROJECT: "GarantieTresor/GarantieTresor.xcodeproj"
         XCODE_SCHEME: "GarantieTresor"
-        APP_STORE_APPLE_ID: 0000000000 # Optional: numerische App-ID aus App Store Connect
+        APP_STORE_APPLE_ID: 6851693154
       xcode: latest
 
     scripts:
