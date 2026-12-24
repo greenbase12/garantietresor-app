@@ -466,6 +466,11 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Reminder Schedule" } }
       }
     },
+    "Erkannten Belegtext anzeigen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Show Recognized Receipt Text" } }
+      }
+    },
     "Erneut laden" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Reload" } }

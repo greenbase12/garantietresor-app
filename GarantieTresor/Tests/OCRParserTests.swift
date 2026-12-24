@@ -137,4 +137,37 @@ final class OCRParserTests: XCTestCase {
         XCTAssertEqual(result.detectedLineItems[1].price, Decimal(string: "1099.00"))
         XCTAssertEqual(result.detectedLineItems[1].warrantyMonths, 25)
     }
+
+    func testSwissDashPricesFustAndInterleavedThreeLineReceipt() {
+        let lines = [
+            "Dipl. Ing. Fust AG",
+            "8001 Zürich",
+            "Datum 12.05.2026",
+            "Intel NUC 13 Pro Mini PC",
+            "Art.Nr. 10492817",
+            "Garantie 36 Monate",
+            "CHF 699.-",
+            "Bosch Kaffeemühle TSM6A013B",
+            "1 Stk",
+            "29.-",
+            "Rabatt -10.00",
+            "Total CHF 718.-",
+            "TWINT BEZAHLT"
+        ]
+
+        let calendar = Calendar(identifier: .gregorian)
+        let refDate = calendar.date(from: DateComponents(year: 2026, month: 6, day: 1))!
+        let result = ReceiptTextParser.parse(lines: lines, referenceDate: refDate)
+
+        XCTAssertEqual(result.suggestedMerchant, "Fust")
+        XCTAssertEqual(result.suggestedCurrencyCode, "CHF")
+        XCTAssertEqual(result.detectedLineItems.count, 2)
+
+        XCTAssertEqual(result.detectedLineItems[0].productName, "Intel NUC 13 Pro Mini PC")
+        XCTAssertEqual(result.detectedLineItems[0].price, Decimal(string: "699.00"))
+        XCTAssertEqual(result.detectedLineItems[0].warrantyMonths, 36)
+
+        XCTAssertEqual(result.detectedLineItems[1].productName, "Bosch Kaffeemühle TSM6A013B")
+        XCTAssertEqual(result.detectedLineItems[1].price, Decimal(string: "29.00"))
+    }
 }

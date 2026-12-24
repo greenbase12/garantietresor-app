@@ -126,7 +126,7 @@ final class OCRService: Sendable {
         }.value
     }
 
-    // MARK: - Vision Core (mit Zeilen-Gruppierung nach Y-Position für saubere Spalten-Zuordnung)
+    // MARK: - Vision Core (robuste Zeilen-Rekonstruktion auch bei leicht schrägen Fotos)
 
     private static func performVisionOCR(on image: UIImage) throws -> [String] {
         guard let cgImage = image.cgImage else {
@@ -150,12 +150,14 @@ final class OCRService: Sendable {
         return reconstructVisualLines(from: observations)
     }
 
-    /// Fasst nebeneinanderliegende Textboxen (z. B. Produktname links + Preis rechts)
-    /// anhand ihrer vertikalen Position auf dem Beleg zu einer gemeinsamen Zeile zusammen.
+    /// Gruppiert nebeneinanderliegende Textboxen (Produktname links + Preis rechts) anhand
+    /// ihrer vertikalen Überlappung / Zeilenmitte zu einer gemeinsamen Zeile – auch bei leicht schrägen Belegen.
     private static func reconstructVisualLines(from observations: [VNRecognizedTextObservation]) -> [String] {
         struct Token {
             let text: String
             let minX: CGFloat
+            let minY: CGFloat
+            let maxY: CGFloat
             let midY: CGFloat
             let height: CGFloat
         }
@@ -167,26 +169,55 @@ final class OCRService: Sendable {
                 return nil
             }
             let box = obs.boundingBox
-            return Token(text: text, minX: box.minX, midY: box.midY, height: box.height)
+            return Token(
+                text: text,
+                minX: box.minX,
+                minY: box.minY,
+                maxY: box.maxY,
+                midY: box.midY,
+                height: box.height
+            )
         }
 
-        // Vision-Koordinaten: y=1 ist oben, y=0 ist unten -> absteigend nach midY sortieren
+        // Vision: y=1 oben, y=0 unten -> von oben nach unten sortieren
         let sortedByY = tokens.sorted { $0.midY > $1.midY }
         var rows: [[Token]] = []
 
         for token in sortedByY {
-            if let lastIndex = rows.indices.last,
-               let anchor = rows[lastIndex].first {
-                let tolerance = max(anchor.height, token.height) * 0.65
-                if abs(anchor.midY - token.midY) <= max(tolerance, 0.012) {
-                    rows[lastIndex].append(token)
-                    continue
+            var bestRowIndex: Int? = nil
+            var bestDistance: CGFloat = .greatestFiniteMagnitude
+
+            for (rowIdx, row) in rows.enumerated() {
+                let rowMidY = row.map(\.midY).reduce(0, +) / CGFloat(row.count)
+                let rowHeight = row.map(\.height).reduce(0, +) / CGFloat(row.count)
+                let distance = abs(rowMidY - token.midY)
+                let tolerance = max(max(rowHeight, token.height) * 0.95, 0.018)
+
+                // Prüfen, ob Token vertikal auf derselben Zeile liegt (und nicht horizontal komplett überlappt)
+                let verticalOverlap = row.contains { existing in
+                    min(existing.maxY, token.maxY) - max(existing.minY, token.minY) > 0
+                }
+                if (distance <= tolerance || verticalOverlap), distance < bestDistance {
+                    bestDistance = distance
+                    bestRowIndex = rowIdx
                 }
             }
-            rows.append([token])
+
+            if let rowIdx = bestRowIndex {
+                rows[rowIdx].append(token)
+            } else {
+                rows.append([token])
+            }
         }
 
-        return rows.map { row in
+        // Zeilen selbst von oben nach unten, Tokens innerhalb einer Zeile von links nach rechts sortieren
+        let orderedRows = rows.sorted { lhs, rhs in
+            let lMid = lhs.map(\.midY).reduce(0, +) / CGFloat(lhs.count)
+            let rMid = rhs.map(\.midY).reduce(0, +) / CGFloat(rhs.count)
+            return lMid > rMid
+        }
+
+        return orderedRows.map { row in
             row.sorted { $0.minX < $1.minX }
                 .map(\.text)
                 .joined(separator: " ")
@@ -194,7 +225,7 @@ final class OCRService: Sendable {
     }
 }
 
-// MARK: - Reiner, Unit-testbarer Beleg-Parser (DACH / EN, Multi-Produkt & Garantie)
+// MARK: - Reiner, Unit-testbarer Beleg-Parser (DACH / CH / EN, Multi-Produkt & Garantie)
 
 enum ReceiptTextParser {
     private static let knownMerchants: [String] = [
@@ -210,9 +241,9 @@ enum ReceiptTextParser {
 
     private static let merchantNoisePrefixes: [String] = [
         "kassenbon", "quittung", "rechnung", "beleg", "kundenbeleg", "kopie",
-        "kaufbeleg", "receipt", "invoice", "tel", "fax", "www.", "http",
-        "ust-id", "ust.", "steuernummer", "mwst-nr", "uid", "che-", "filiale",
-        "kasse", "bediener", "datum", "uhrzeit", "tse", "signatur", "vielen dank", "willkommen"
+        "kaufbeleg", "receipt", "invoice", "www.", "http",
+        "ust-id", "steuernummer", "mwst-nr", "che-", "filiale",
+        "kasse", "bediener", "datum", "uhrzeit", "signatur", "vielen dank", "willkommen"
     ]
 
     private static let totalKeywords: [String] = [
@@ -223,33 +254,41 @@ enum ReceiptTextParser {
     ]
 
     private static let nonTotalKeywords: [String] = [
-        "mwst", "ust", "mehrwertsteuer", "netto", "rückgeld", "wechselgeld",
-        "rabatt", "ersparnis", "skonto", "zwischensumme", "subtotal", "tax", "vat", "pfand",
+        "mwst", "mehrwertsteuer", "netto", "rückgeld", "wechselgeld",
+        "rabatt", "ersparnis", "skonto", "zwischensumme", "subtotal", "pfand",
         "rundung", "rundungsdifferenz"
     ]
 
-    private static let nonProductLineKeywords: [String] = [
+    /// Ganze Phrasen, die nie eine Produktzeile sind (sichere Teilstring-Prüfung)
+    private static let nonProductPhrases: [String] = [
         "gesamtbetrag", "rechnungsbetrag", "endbetrag", "zu zahlen", "gesamtsumme",
-        "zwischensumme", "summe", "gesamt", "total", "subtotal", "brutto", "netto",
-        "mwst", "ust", "mehrwertsteuer", "steuer", "tax", "vat", "rückgeld", "wechselgeld",
-        "rabatt", "ersparnis", "skonto", "gutschein", "coupon", "barzahlung", "kartenzahlung",
-        "ec-karte", "girocard", "mastercard", "visa", "maestro", "amex", "apple pay",
-        "twint", "postfinance", "paypal", "klarna", "bezahlt", "gegeben", "zahlung",
-        "versand", "versandkosten", "porto", "lieferkosten", "kleinmengenzuschlag", "pfand",
-        "rundung", "kassenbon", "quittung", "rechnung", "kaufbeleg", "kundenbeleg",
-        "rechnungsdatum", "kaufdatum", "bestelldatum", "belegdatum", "datum", "uhrzeit",
-        "filiale", "kasse", "bediener", "tse", "signatur", "uid", "che-", "mwst-nr",
-        "ust-id", "steuernummer", "iban", "bic", "tel", "telefon", "fax", "www.", "http",
-        "vielen dank", "auf wiedersehen", "garantiebedingungen", "umtausch", "rückgabe",
-        "pos.", "bezeichnung", "menge", "einzelpreis", "artikelnummer", "art.-nr", "ean",
-        "seriennummer", "serial", "s/n", "imei"
+        "zwischensumme", "subtotal", "mehrwertsteuer", "rückgeld", "wechselgeld",
+        "ersparnis", "skonto", "gutschein", "coupon", "barzahlung", "kartenzahlung",
+        "ec-karte", "girocard", "mastercard", "apple pay", "postfinance", "paypal",
+        "klarna", "bezahlt", "gegeben", "zahlung", "versandkosten", "lieferkosten",
+        "kleinmengenzuschlag", "rundung", "kassenbon", "quittung", "kaufbeleg",
+        "kundenbeleg", "rechnungsdatum", "kaufdatum", "bestelldatum", "belegdatum",
+        "uhrzeit", "filiale", "bediener", "signatur", "mwst-nr", "ust-id",
+        "steuernummer", "telefon", "www.", "http", "vielen dank", "auf wiedersehen",
+        "garantiebedingungen", "umtausch", "rückgabe", "einzelpreis", "artikelnummer",
+        "art.-nr", "seriennummer", "zahlungsmittel", "mwst-satz", "inkl. mwst",
+        "exkl. mwst", "kreditkarte", "debitkarte", "kontaktlos", "beleg-nr",
+        "bon-nr", "rechnungsnummer", "bestellnummer", "kundennummer", "lieferschein",
+        "abholung", "lieferadresse", "rechnungsadresse"
     ]
+
+    /// Kurze Schlüsselwörter, die NUR als eigenes Wort (`\b...\b`) ausgeschlossen werden,
+    /// damit z. B. „Fust“ (ust), „Intel“ (tel), „Jeans“ (ean) oder „Privat“ (vat) NICHT blockiert werden!
+    private static let nonProductWholeWordsPattern =
+        #"(?i)\b(?:summe|gesamt|total|brutto|netto|mwst|ust|tax|vat|rabatt|porto|versand|pfand|bar|visa|maestro|amex|twint|datum|kasse|rechnung|beleg|tse|uid|iban|bic|tel|fax|ean|pos|menge|stk|preis|s/n|sn|imei)\b"#
 
     private static let dateKeywords: [String] = [
         "kaufdatum", "belegdatum", "rechnungsdatum", "bestelldatum", "datum", "date", "vom"
     ]
 
-    private static let priceRegexPattern = #"(?<!\d)(\d{1,3}(?:[.,'\u{2019}\s]\d{3})*[.,]\d{2}|\d+[.,]\d{2})(?!\d)"#
+    /// Erkennt DE/CH/US-Preise inkl. Schweizer/deutscher Ganzzahl-Schreibweise (`299.-`, `299,-`, `1'149.00`, `1.299,99`, `49,95`)
+    private static let priceRegexPattern =
+        #"(?<!\d)(-?\d{1,3}(?:[.,'\u{2019}\s]\d{3})*(?:[.,]\d{2}|[.,][-–—])|-?\d+(?:[.,]\d{2}|[.,][-–—]))(?!\d)"#
 
     static func parse(lines: [String], referenceDate: Date = Date()) -> OCRResult {
         let cleanedLines = lines
@@ -270,7 +309,6 @@ enum ReceiptTextParser {
             purchaseDate: purchaseDate
         )
 
-        // Bei genau 1 erkanntem Gerät dessen Einzelpreis & Einzelgarantie priorisieren
         let primaryItem = lineItems.first
         let suggestedProduct = primaryItem?.productName ?? extractExplicitProductName(from: cleanedLines, merchant: merchant)
         let suggestedPrice = (lineItems.count == 1 ? primaryItem?.price : nil) ?? primaryItem?.price ?? totalPrice
@@ -290,7 +328,7 @@ enum ReceiptTextParser {
         )
     }
 
-    // MARK: - Mehrere Geräte & Einzelpreise erkennen
+    // MARK: - Mehrere Geräte & Einzelpreise erkennen (1-, 2- und 3-zeilige Layouts)
 
     private static func extractLineItems(
         from lines: [String],
@@ -302,20 +340,25 @@ enum ReceiptTextParser {
             return []
         }
 
+        // Alles nach einer klaren Zahlungs-/Summenzeile (z. B. „Total 1'299.00“) ignorieren,
+        // damit Fußzeilen-Infos keine Fake-Geräte erzeugen.
+        let bodyEndIndex = findReceiptBodyEndIndex(in: lines)
+        let bodyLines = Array(lines.prefix(bodyEndIndex))
+
         var items: [DetectedReceiptLineItem] = []
         var index = 0
 
-        while index < lines.count {
-            let line = lines[index]
+        while index < bodyLines.count {
+            let line = bodyLines[index]
 
             if isNonProductLine(line, merchant: merchant) {
                 index += 1
                 continue
             }
 
-            let pricesOnLine = extractPrices(in: line, regex: priceRegex)
+            let pricesOnLine = extractPositivePrices(in: line, regex: priceRegex)
 
-            // Fall A: Produktname und Einzelpreis stehen in derselben Zeile
+            // Fall A: Produktname und Einzelpreis stehen auf derselben Zeile
             if !pricesOnLine.isEmpty {
                 let candidateName = cleanProductName(removingPricesFrom: line, regex: priceRegex)
                 if isPlausibleProductName(candidateName, merchant: merchant) {
@@ -323,7 +366,7 @@ enum ReceiptTextParser {
                     let itemPrice = resolveUnitPrice(pricesOnLine: pricesOnLine, quantity: quantity)
 
                     let (itemWarranty, itemSerial, consumedExtraLines) = scanItemMetadata(
-                        in: lines,
+                        in: bodyLines,
                         startingAfter: index,
                         sameLineText: line,
                         purchaseDate: purchaseDate
@@ -343,44 +386,44 @@ enum ReceiptTextParser {
                 }
             }
 
-            // Fall B: Produktname steht in Zeile i, Preis steht direkt in Zeile i+1 (typisch bei schmalen Kassenbons)
-            if pricesOnLine.isEmpty && index + 1 < lines.count {
-                let nextLine = lines[index + 1]
-                let nextPrices = extractPrices(in: nextLine, regex: priceRegex)
+            // Fall B: Produktname steht in Zeile i, Preis steht in Zeile i+1 oder i+2
+            // (z. B. wenn Menge / Art.-Nr. / Garantie zwischen Name und Preis steht)
+            if pricesOnLine.isEmpty {
                 let cleanedCurrent = cleanProductName(raw: line)
-
-                if !nextPrices.isEmpty,
-                   !isNonProductLine(nextLine, merchant: merchant),
-                   isPriceOrQuantityOnlyLine(nextLine, regex: priceRegex),
-                   isPlausibleProductName(cleanedCurrent, merchant: merchant) {
-                    let quantity = extractLeadingQuantity(from: nextLine) ?? extractLeadingQuantity(from: line)
-                    let itemPrice = resolveUnitPrice(pricesOnLine: nextPrices, quantity: quantity)
-
-                    let (itemWarranty, itemSerial, consumedExtraLines) = scanItemMetadata(
-                        in: lines,
-                        startingAfter: index + 1,
-                        sameLineText: line + " " + nextLine,
+                if isPlausibleProductName(cleanedCurrent, merchant: merchant) {
+                    if let match = findPriceInFollowingLines(
+                        lines: bodyLines,
+                        nameIndex: index,
+                        regex: priceRegex,
+                        merchant: merchant,
                         purchaseDate: purchaseDate
-                    )
-
-                    items.append(
-                        DetectedReceiptLineItem(
-                            productName: cleanedCurrent,
-                            price: itemPrice,
-                            warrantyMonths: itemWarranty ?? defaultWarrantyMonths,
-                            serialNumber: itemSerial,
-                            suggestedCategory: guessCategory(for: cleanedCurrent)
+                    ) {
+                        let (extraWarranty, extraSerial, consumedAfterPrice) = scanItemMetadata(
+                            in: bodyLines,
+                            startingAfter: match.priceLineIndex,
+                            sameLineText: line,
+                            purchaseDate: purchaseDate
                         )
-                    )
-                    index += 2 + consumedExtraLines
-                    continue
+
+                        items.append(
+                            DetectedReceiptLineItem(
+                                productName: cleanedCurrent,
+                                price: match.unitPrice,
+                                warrantyMonths: match.inlineWarranty ?? extraWarranty ?? defaultWarrantyMonths,
+                                serialNumber: match.inlineSerial ?? extraSerial,
+                                suggestedCategory: guessCategory(for: cleanedCurrent)
+                            )
+                        )
+                        index = match.priceLineIndex + 1 + consumedAfterPrice
+                        continue
+                    }
                 }
             }
 
             index += 1
         }
 
-        // Duplikate (identischer Name + Preis) vermeiden, aber echte Mehrfach-Geräte behalten
+        // Echte Duplikate filtern
         var uniqueItems: [DetectedReceiptLineItem] = []
         for item in items {
             let duplicate = uniqueItems.contains {
@@ -391,7 +434,106 @@ enum ReceiptTextParser {
             }
         }
 
-        return Array(uniqueItems.prefix(15))
+        return Array(uniqueItems.prefix(20))
+    }
+
+    private struct MultiLinePriceMatch {
+        let priceLineIndex: Int
+        let unitPrice: Decimal
+        let inlineWarranty: Int?
+        let inlineSerial: String?
+    }
+
+    private static func findPriceInFollowingLines(
+        lines: [String],
+        nameIndex: Int,
+        regex: NSRegularExpression,
+        merchant: String?,
+        purchaseDate: Date?
+    ) -> MultiLinePriceMatch? {
+        let maxLookahead = min(lines.count - 1, nameIndex + 3)
+        guard nameIndex + 1 <= maxLookahead else { return nil }
+
+        var foundWarranty: Int? = extractWarrantyMonths(inLine: lines[nameIndex], purchaseDate: purchaseDate)
+        var foundSerial: String? = extractSerialNumber(from: [lines[nameIndex]])
+
+        for idx in (nameIndex + 1)...maxLookahead {
+            let candidate = lines[idx]
+            let lower = candidate.lowercased()
+
+            // Wenn eine Summenzeile erreicht wird, nicht weiter vorwärts suchen
+            if totalKeywords.contains(where: { lower.contains($0) }) {
+                return nil
+            }
+
+            if foundWarranty == nil, let w = extractWarrantyMonths(inLine: candidate, purchaseDate: purchaseDate) {
+                foundWarranty = w
+            }
+            if foundSerial == nil, let s = extractSerialNumber(from: [candidate]) {
+                foundSerial = s
+            }
+
+            let prices = extractPositivePrices(in: candidate, regex: regex)
+            if !prices.isEmpty {
+                // Nur akzeptieren, wenn diese Zeile eine Preis-/Mengenzeile ist (kein neues Produkt!)
+                if isPriceOrQuantityOnlyLine(candidate, regex: regex) {
+                    let qty = extractLeadingQuantity(from: candidate) ?? extractLeadingQuantity(from: lines[nameIndex])
+                    if let unitPrice = resolveUnitPrice(pricesOnLine: prices, quantity: qty) {
+                        return MultiLinePriceMatch(
+                            priceLineIndex: idx,
+                            unitPrice: unitPrice,
+                            inlineWarranty: foundWarranty,
+                            inlineSerial: foundSerial
+                        )
+                    }
+                } else {
+                    // Diese Zeile ist bereits der nächste eigenständige Artikel
+                    return nil
+                }
+            }
+
+            // Wenn eine Zwischenzeile selbst ein komplett anderes Produkt ist (kein Meta/EAN/Menge/Garantie), abbrechen
+            let isMetaBetween = isArticleCodeOrMetaLine(candidate)
+                || extractWarrantyMonths(inLine: candidate, purchaseDate: purchaseDate) != nil
+                || extractSerialNumber(from: [candidate]) != nil
+                || isPriceOrQuantityOnlyLine(candidate, regex: regex)
+            if !isMetaBetween && isPlausibleProductName(cleanProductName(raw: candidate), merchant: merchant) {
+                return nil
+            }
+        }
+
+        return nil
+    }
+
+    private static func isArticleCodeOrMetaLine(_ line: String) -> Bool {
+        let lower = line.lowercased()
+        if lower.contains("art.") || lower.contains("ean") || lower.contains("sku")
+            || lower.contains("garantie") || lower.contains("warranty") || lower.contains("bring-in")
+            || lower.contains("stk") || lower.contains("menge") {
+            return true
+        }
+        // Reine Artikelnummern / Barcodes (überwiegend Ziffern)
+        let digits = line.unicodeScalars.filter { CharacterSet.decimalDigits.contains($0) }.count
+        let letters = line.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
+        return digits >= 5 && letters <= 3
+    }
+
+    /// Findet den Beginn des Summen-/Zahlungsblocks am Ende des Bons.
+    private static func findReceiptBodyEndIndex(in lines: [String]) -> Int {
+        let stopMarkers = [
+            "gesamtbetrag", "rechnungsbetrag", "endbetrag", "zu zahlen",
+            "gesamtsumme", "total chf", "total eur", "summe eur", "summe chf"
+        ]
+        for (idx, line) in lines.enumerated() where idx >= 2 {
+            let lower = line.lowercased()
+            if stopMarkers.contains(where: { lower.contains($0) }) {
+                return idx
+            }
+            if line.range(of: #"(?i)^\s*(?:total|summe|gesamt)\b"#, options: .regularExpression) != nil {
+                return idx
+            }
+        }
+        return lines.count
     }
 
     /// Sucht in derselben Zeile und bis zu 2 Folgezeilen nach gerätespezifischer Garantie & Seriennummer.
@@ -411,7 +553,6 @@ enum ReceiptTextParser {
                 let subLine = lines[offset]
                 let lower = subLine.lowercased()
 
-                // Stoppen, sobald die nächste Preis-/Summenzeile beginnt
                 if totalKeywords.contains(where: { lower.contains($0) }) {
                     break
                 }
@@ -459,20 +600,29 @@ enum ReceiptTextParser {
         return Int(nsLine.substring(with: match.range(at: 1)))
     }
 
-    private static func extractPrices(in line: String, regex: NSRegularExpression) -> [Decimal] {
+    private static func extractPositivePrices(in line: String, regex: NSRegularExpression) -> [Decimal] {
         let nsLine = line as NSString
         let matches = regex.matches(in: line, range: NSRange(location: 0, length: nsLine.length))
         var values: [Decimal] = []
         for match in matches {
-            let raw = nsLine.substring(with: match.range)
+            var raw = nsLine.substring(with: match.range)
                 .replacingOccurrences(of: "'", with: "")
                 .replacingOccurrences(of: "\u{2019}", with: "")
+                .replacingOccurrences(of: " ", with: "")
+
+            // Rabatte / negative Beträge (-20.00) ignorieren
+            if raw.hasPrefix("-") { continue }
+
+            // Schweizer / deutsche Ganzzahl-Schreibweise normalisieren: "299.-" / "299,-" -> "299.00"
+            raw = raw.replacingOccurrences(of: #"[.,][-–—]$"#, with: ".00", options: .regularExpression)
+
             // Prozentangaben wie 19,00% oder 8,10% überspringen
             let endIdx = match.range.location + match.range.length
             if endIdx < nsLine.length {
                 let nextChar = nsLine.substring(with: NSRange(location: endIdx, length: 1))
                 if nextChar == "%" { continue }
             }
+
             if let value = CurrencyFormatter.parseDecimal(from: raw),
                value > 0,
                value < 100_000 {
@@ -489,8 +639,8 @@ enum ReceiptTextParser {
             withTemplate: ""
         )
         let stripped = withoutPrices
-            .replacingOccurrences(of: #"(?i)\b(chf|eur|usd|gbp|stk\.?|st\.?|pcs?|x|×|à|je)\b"#, with: "", options: .regularExpression)
-            .replacingOccurrences(of: #"[€$£0-9\s.,:\-*\/%]"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"(?i)\b(chf|eur|usd|gbp|fr\.?|stk\.?|st\.?|pcs?|x|×|à|je|inkl\.?|mwst|a|b|c)\b"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"[€$£0-9\s.,:\-*\/%–—]"#, with: "", options: .regularExpression)
         return stripped.count <= 2
     }
 
@@ -506,7 +656,7 @@ enum ReceiptTextParser {
 
     private static func cleanProductName(raw: String) -> String {
         var result = raw
-        // Führende Positions-/Mengenangaben entfernen (z. B. "1x ", "2 Stk. ", "01 ")
+        // Führende Positions-/Mengenangaben entfernen (z. B. "1x ", "2 Stk. ", "Pos. 1 ")
         result = result.replacingOccurrences(
             of: #"^\s*(?:pos\.?\s*\d+[:.\s]+|\d{1,2}\s*(?:x|×|stk\.?|st\.?|pcs?)\s+)"#,
             with: "",
@@ -518,9 +668,9 @@ enum ReceiptTextParser {
             with: "",
             options: .regularExpression
         )
-        // Nachgestellte Währungen, MwSt-Kennbuchstaben ("A", "B", "19%", "8.1%") & Garantie-Notizen entfernen
+        // Nachgestellte Währungen, MwSt-Kennbuchstaben & Garantie-Notizen entfernen
         result = result.replacingOccurrences(
-            of: #"(?i)\s*(?:eur|chf|usd|gbp|€|\$|£)\s*$"#,
+            of: #"(?i)\s*(?:eur|chf|usd|gbp|fr\.?|€|\$|£)\s*$"#,
             with: "",
             options: .regularExpression
         )
@@ -549,20 +699,32 @@ enum ReceiptTextParser {
 
     private static func isNonProductLine(_ line: String, merchant: String?) -> Bool {
         let lower = line.lowercased()
-        if nonProductLineKeywords.contains(where: { lower.contains($0) }) {
+        if nonProductPhrases.contains(where: { lower.contains($0) }) {
             return true
+        }
+        if line.range(of: nonProductWholeWordsPattern, options: .regularExpression) != nil {
+            // Ausnahme: Wenn eine Zeile „Garantie“ + Produkt + Preis enthält, nicht allein wegen „stk“ ausschließen;
+            // reine Summen/Steuer/Zahlungs-Wörter schließen wir aber konsequent aus.
+            let strictlyExcluded = #"(?i)\b(?:summe|gesamt|total|brutto|netto|mwst|ust|tax|vat|rabatt|porto|versand|pfand|bar|visa|maestro|amex|twint|datum|kasse|rechnung|beleg|tse|uid|iban|bic|tel|fax|ean|s/n|imei)\b"#
+            if line.range(of: strictlyExcluded, options: .regularExpression) != nil {
+                return true
+            }
         }
         if let merchant, lower == merchant.lowercased() {
             return true
         }
-        // Adresszeilen (4- oder 5-stellige PLZ oder Straße + Hausnummer)
+        // Händler-Kopfzeile (z. B. "Digitec Galaxus AG", "MediaMarkt TV-HiFi GmbH")
+        if line.range(of: #"(?i)\b(?:gmbh|ag|sa|sarl|kg|ohg|inc\.?|ltd\.?)\b"#, options: .regularExpression) != nil {
+            return true
+        }
+        // Adresszeilen (PLZ oder Straße + Hausnummer)
         if line.range(of: #"(str\.|straße|strasse|weg|platz|allee|gasse)\s*\d+"#, options: [.regularExpression, .caseInsensitive]) != nil {
             return true
         }
         if line.range(of: #"^(?:CH-|DE-|AT-)?\d{4,5}\s+[A-ZÄÖÜ]"#, options: .regularExpression) != nil {
             return true
         }
-        // Reine Datums- oder Zeitzeilen
+        // Reine Datums-/Zeitzeilen
         if line.range(of: #"^\s*\d{1,2}\.\d{1,2}\.\d{2,4}(?:\s+\d{1,2}:\d{2})?\s*$"#, options: .regularExpression) != nil {
             return true
         }
@@ -570,11 +732,15 @@ enum ReceiptTextParser {
     }
 
     private static func isPlausibleProductName(_ name: String, merchant: String?) -> Bool {
-        guard name.count >= 3, name.count <= 90 else { return false }
+        guard name.count >= 3, name.count <= 95 else { return false }
         let letterCount = name.unicodeScalars.filter { CharacterSet.letters.contains($0) }.count
         guard letterCount >= 3 else { return false }
         if let merchant, name.lowercased() == merchant.lowercased() { return false }
         if isNonProductLine(name, merchant: merchant) { return false }
+        // Reine Garantie-Zeile ("24 Monate Garantie") ist kein Produktname
+        if extractWarrantyMonths(inLine: name, purchaseDate: nil) != nil && name.count < 32 {
+            return false
+        }
         return true
     }
 
@@ -596,7 +762,6 @@ enum ReceiptTextParser {
             return nil
         }
 
-        // 1. Monate: "24 Monate Garantie", "Garantie: 36 Mon.", "Warranty 12 months", "Bring-In 24M"
         let monthPatterns = [
             #"(\d{1,3})\s*(?:monate?n?|mon\.?|months?|m\b)\s*(?:garantie|gewährleistung|herstellergarantie|warranty|bring-in|carry-in)"#,
             #"(?:garantie|gewährleistung|herstellergarantie|warranty|bring-in|carry-in)[^\d\n]{0,20}(\d{1,3})\s*(?:monate?n?|mon\.?|months?|m\b)"#
@@ -608,7 +773,6 @@ enum ReceiptTextParser {
             }
         }
 
-        // 2. Jahre: "2 Jahre Garantie", "Garantie: 3 J.", "5 Years Warranty"
         let yearPatterns = [
             #"(\d{1,2})\s*(?:jahre?n?|j\.?|years?|yrs?)\s*(?:garantie|gewährleistung|herstellergarantie|warranty|bring-in|carry-in)"#,
             #"(?:garantie|gewährleistung|herstellergarantie|warranty|bring-in|carry-in)[^\d\n]{0,20}(\d{1,2})\s*(?:jahre?n?|j\.?|years?|yrs?)"#
@@ -620,7 +784,6 @@ enum ReceiptTextParser {
             }
         }
 
-        // 3. Explizites Enddatum: "Garantie bis 14.03.2028"
         if lower.contains("bis") || lower.contains("until") {
             let dates = findDates(in: line)
             if let endDate = dates.first {
@@ -656,13 +819,13 @@ enum ReceiptTextParser {
                            "lautsprecher", "speaker", "kamera", "ssd", "festplatte", "router",
                            "drucker", "konsole", "playstation", "xbox", "switch", "uhr", "watch",
                            "tablet", "pc", "tastatur", "maus", "sony", "samsung", "apple", "lg",
-                           "garmin", "bose", "jbl", "canon", "nikon", "lenovo", "dell", "asus", "hp"]
+                           "garmin", "bose", "jbl", "canon", "nikon", "lenovo", "dell", "asus", "hp", "sonos", "philips"]
         if electronics.contains(where: { lower.contains($0) }) { return .electronics }
 
         let household = ["kaffee", "espresso", "siebträger", "staubsauger", "dyson", "waschmaschine",
                          "trockner", "geschirrspüler", "kühlschrank", "mikrowelle", "toaster",
                          "mixer", "wasserkocher", "bügeleisen", "airfryer", "heissluft", "küchenmaschine",
-                         "sage", "jura", "delonghi", "miele", "siemens", "philips", "braun"]
+                         "sage", "jura", "delonghi", "miele", "siemens", "braun", "nespresso", "thermomix"]
         if household.contains(where: { lower.contains($0) }) { return .household }
 
         let tools = ["bohrer", "akkuschrauber", "säge", "schleifer", "werkzeug", "makita",
@@ -730,7 +893,6 @@ enum ReceiptTextParser {
 
         for line in lines {
             let lower = line.lowercased()
-            // Garantie-Enddatum („Garantie bis 14.03.2028“) nicht als Kaufdatum werten
             if lower.contains("garantie bis") || lower.contains("warranty until") {
                 continue
             }
@@ -808,7 +970,7 @@ enum ReceiptTextParser {
                     && !nonTotalKeywords.contains { prevLower.contains($0) }
             }()
 
-            let values = extractPrices(in: line, regex: regex)
+            let values = extractPositivePrices(in: line, regex: regex)
             for value in values {
                 if isTotalLine || previousIsTotal {
                     prioritizedCandidates.append(value)

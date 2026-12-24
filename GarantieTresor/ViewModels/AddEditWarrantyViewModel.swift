@@ -303,25 +303,46 @@ final class AddEditWarrantyViewModel {
             }
         }
 
-        if result.hasAnySuggestion {
-            ocrSuggestion = result
-            detectedLineItems = result.detectedLineItems
+        guard result.hasAnySuggestion else { return }
 
-            // Gemeinsame Kopfdaten (Händler, Kaufdatum, Währung) direkt sinnvoll vorbelegen, falls noch leer
-            if let merchant = result.suggestedMerchant,
-               merchantName.trimmingCharacters(in: .whitespaces).isEmpty {
-                merchantName = merchant
+        ocrSuggestion = result
+        detectedLineItems = result.detectedLineItems
+
+        // Gemeinsame Kopfdaten (Händler, Kaufdatum, Währung) direkt automatisch vorbelegen
+        if let merchant = result.suggestedMerchant,
+           merchantName.trimmingCharacters(in: .whitespaces).isEmpty {
+            merchantName = merchant
+        }
+        if let currency = result.suggestedCurrencyCode {
+            currencyCode = currency
+        }
+        if let date = result.suggestedPurchaseDate, !isEditing {
+            purchaseDate = date
+            synchronizeDatesWithPurchaseDate()
+        }
+
+        // Bei Einzelbeleg ALLE erkannten Produktdaten (Name, Einzelpreis, Garantie, Kategorie, S/N)
+        // direkt automatisch in noch leere Felder übernehmen!
+        if !result.hasMultipleItems {
+            if let product = result.suggestedProductName,
+               productName.trimmingCharacters(in: .whitespaces).isEmpty {
+                productName = product
             }
-            if let currency = result.suggestedCurrencyCode {
-                currencyCode = currency
+            if let firstCategory = result.detectedLineItems.first?.suggestedCategory,
+               firstCategory != .other,
+               !isEditing {
+                category = firstCategory
             }
-            if let date = result.suggestedPurchaseDate, !isEditing {
-                purchaseDate = date
-                synchronizeDatesWithPurchaseDate()
+            if let price = result.suggestedPrice,
+               priceInput.trimmingCharacters(in: .whitespaces).isEmpty {
+                priceInput = price.formatted(.number.precision(.fractionLength(2)))
             }
-            // Bei Einzelbeleg die erkannte Garantiedauer direkt übernehmen
-            if !result.hasMultipleItems, let months = result.suggestedWarrantyMonths {
+            if let months = result.suggestedWarrantyMonths {
                 applyWarrantyDuration(months: months)
+            }
+            if let serial = result.suggestedSerialNumber,
+               serialNumber.trimmingCharacters(in: .whitespaces).isEmpty {
+                serialNumber = serial
             }
         }
     }

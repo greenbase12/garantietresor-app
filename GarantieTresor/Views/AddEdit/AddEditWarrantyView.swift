@@ -39,7 +39,7 @@ struct AddEditWarrantyView: View {
                             detectedItems: viewModel.detectedLineItems,
                             fallbackCurrencyCode: viewModel.currencyCode,
                             isEditingSingleItem: viewModel.isEditing,
-                            onApplySingle: { viewModel.applyOCRSuggestions() },
+                            onApplySingle: { viewModel.applyOCRSuggestions(overwriteExisting: true) },
                             onToggleItem: { viewModel.toggleDetectedLineItem($0) },
                             onPickSingleItem: { viewModel.applySingleDetectedItem($0) },
                             onCreateAllSelected: {
@@ -62,6 +62,18 @@ struct AddEditWarrantyView: View {
                             },
                             onDismiss: { viewModel.dismissOCRSuggestion() }
                         )
+                    }
+                }
+
+                if !viewModel.ocrExtractedText.isEmpty {
+                    Section {
+                        DisclosureGroup(String(localized: "Erkannten Belegtext anzeigen")) {
+                            Text(viewModel.ocrExtractedText)
+                                .font(.caption.monospaced())
+                                .foregroundStyle(.secondary)
+                                .textSelection(.enabled)
+                                .padding(.vertical, 4)
+                        }
                     }
                 }
 
