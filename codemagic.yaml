@@ -1,5 +1,5 @@
 # Codemagic CI/CD Konfiguration – GarantieTresor (100 % ohne eigenen Mac)
-# Anleitung: siehe RELEASE_WITHOUT_MAC.md
+# Nutzt dauerhaft in Codemagic gespeichertes Apple-Distribution-Zertifikat & Profil
 workflows:
   ios-testflight-release:
     name: GarantieTresor iOS Release (TestFlight & App Store)
@@ -10,6 +10,11 @@ workflows:
       app_store_connect: AppStoreConnectKey
 
     environment:
+      ios_signing:
+        provisioning_profiles:
+          - garantietresor_profile
+        certificates:
+          - garantietresor_dist
       vars:
         BUNDLE_ID: "ch.greenbase.garantietresor"
         XCODE_PROJECT: "GarantieTresor/GarantieTresor.xcodeproj"
@@ -18,17 +23,6 @@ workflows:
       xcode: latest
 
     scripts:
-      - name: Keychain & App Store Signing automatisch erstellen/abrufen
-        script: |
-          set -e
-          keychain initialize
-          export CERTIFICATE_PRIVATE_KEY="$(openssl genrsa 2048 2>/dev/null)"
-          app-store-connect fetch-signing-files "$BUNDLE_ID" \
-            --type IOS_APP_STORE \
-            --certificate-key=@env:CERTIFICATE_PRIVATE_KEY \
-            --create
-          keychain add-certificates
-
       - name: XcodeGen installieren und Xcode-Projekt erzeugen
         script: |
           set -e
