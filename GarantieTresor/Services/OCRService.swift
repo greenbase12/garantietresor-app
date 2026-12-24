@@ -274,21 +274,28 @@ enum ReceiptTextParser {
         "art.-nr", "seriennummer", "zahlungsmittel", "mwst-satz", "inkl. mwst",
         "exkl. mwst", "kreditkarte", "debitkarte", "kontaktlos", "beleg-nr",
         "bon-nr", "rechnungsnummer", "bestellnummer", "kundennummer", "lieferschein",
-        "abholung", "lieferadresse", "rechnungsadresse"
+        "abholung", "lieferadresse", "rechnungsadresse",
+        "recyclingbeitrag", "recyclinggebühr", "recyclinggebuehr", "vorbez.",
+        "vorgezogene recycling", "vorgezogener recycling", "entsorgungsgebühr",
+        "superpunkte", "punktestand", "supercard", "cumulus", "payback", "treuepunkte",
+        "gar.mt", "gar. mt", "garantie mt", "besten dank", "kassabon aufbewahren",
+        "garantieschein", "nachbesserungsrecht", "mwst-nummer"
     ]
 
     /// Kurze Schlüsselwörter, die NUR als eigenes Wort (`\b...\b`) ausgeschlossen werden,
     /// damit z. B. „Fust“ (ust), „Intel“ (tel), „Jeans“ (ean) oder „Privat“ (vat) NICHT blockiert werden!
     private static let nonProductWholeWordsPattern =
-        #"(?i)\b(?:summe|gesamt|total|brutto|netto|mwst|ust|tax|vat|rabatt|porto|versand|pfand|bar|visa|maestro|amex|twint|datum|kasse|rechnung|beleg|tse|uid|iban|bic|tel|fax|ean|pos|menge|stk|preis|s/n|sn|imei)\b"#
+        #"(?i)\b(?:summe|gesamt|total|brutto|netto|mwst|ust|tax|vat|rabatt|porto|versand|pfand|bar|visa|maestro|amex|twint|datum|kasse|rechnung|beleg|tse|uid|iban|bic|tel|fax|ean|pos|menge|stk|preis|s/n|sn|imei|vrb|vrg|swico|sens|retour)\b"#
 
     private static let dateKeywords: [String] = [
         "kaufdatum", "belegdatum", "rechnungsdatum", "bestelldatum", "datum", "date", "vom"
     ]
 
-    /// Erkennt DE/CH/US-Preise inkl. Schweizer/deutscher Ganzzahl-Schreibweise (`299.-`, `299,-`, `1'149.00`, `1.299,99`, `49,95`)
+    /// Erkennt DE/CH/US-Preise inkl. Schweizer/deutscher Ganzzahl-Schreibweise (`299.-`, `299,-`, `1'149.00`, `1.299,99`, `49,95`).
+    /// Wichtig: Kein `\s` als Tausendertrennzeichen (verhindert z. B. `24 499.95` -> `24499.95`),
+    /// keine Datums-Fragmente (`06.05.2026`), und direktes `’` statt `\u{2019}` (ICU-Regex-konform).
     private static let priceRegexPattern =
-        #"(?<!\d)(-?\d{1,3}(?:[.,'\u{2019}\s]\d{3})*(?:[.,]\d{2}|[.,][-–—])|-?\d+(?:[.,]\d{2}|[.,][-–—]))(?!\d)"#
+        #"(?<![\d.])(-?\d{1,3}(?:[.,'’]\d{3})*(?:[.,]\d{2}|[.,][-–—])|-?\d+(?:[.,]\d{2}|[.,][-–—]))(?!(?:\d|[.,]\d))"#
 
     static func parse(lines: [String], referenceDate: Date = Date()) -> OCRResult {
         let cleanedLines = lines
@@ -344,6 +351,7 @@ enum ReceiptTextParser {
         // damit Fußzeilen-Infos keine Fake-Geräte erzeugen.
         let bodyEndIndex = findReceiptBodyEndIndex(in: lines)
         let bodyLines = Array(lines.prefix(bodyEndIndex))
+        let warrantyColumnUnit = detectWarrantyColumnHeader(in: bodyLines)
 
         var items: [DetectedReceiptLineItem] = []
         var index = 0
@@ -356,16 +364,29 @@ enum ReceiptTextParser {
                 continue
             }
 
-            let pricesOnLine = extractPositivePrices(in: line, regex: priceRegex)
+            let priceMatches = extractPositivePriceMatches(in: line, regex: priceRegex)
+            let pricesOnLine = priceMatches.map(\.value)
 
             // Fall A: Produktname und Einzelpreis stehen auf derselben Zeile
-            if !pricesOnLine.isEmpty {
-                let candidateName = cleanProductName(removingPricesFrom: line, regex: priceRegex)
+            if let firstPriceMatch = priceMatches.first {
+                let (prefixNameSource, columnarWarranty) = extractColumnarWarrantyAndNamePrefix(
+                    from: line,
+                    firstPriceRange: firstPriceMatch.range,
+                    columnUnit: warrantyColumnUnit
+                )
+                let cleanedFromPrefix = cleanProductName(raw: prefixNameSource)
+                let candidateName: String
+                if isPlausibleProductName(cleanedFromPrefix, merchant: merchant) {
+                    candidateName = cleanedFromPrefix
+                } else {
+                    candidateName = cleanProductName(removingPricesFrom: line, regex: priceRegex)
+                }
+
                 if isPlausibleProductName(candidateName, merchant: merchant) {
                     let quantity = extractLeadingQuantity(from: line)
                     let itemPrice = resolveUnitPrice(pricesOnLine: pricesOnLine, quantity: quantity)
 
-                    let (itemWarranty, itemSerial, consumedExtraLines) = scanItemMetadata(
+                    let (scannedWarranty, itemSerial, consumedExtraLines) = scanItemMetadata(
                         in: bodyLines,
                         startingAfter: index,
                         sameLineText: line,
@@ -376,7 +397,7 @@ enum ReceiptTextParser {
                         DetectedReceiptLineItem(
                             productName: candidateName,
                             price: itemPrice,
-                            warrantyMonths: itemWarranty ?? defaultWarrantyMonths,
+                            warrantyMonths: columnarWarranty ?? scannedWarranty ?? defaultWarrantyMonths,
                             serialNumber: itemSerial,
                             suggestedCategory: guessCategory(for: candidateName)
                         )
@@ -600,14 +621,95 @@ enum ReceiptTextParser {
         return Int(nsLine.substring(with: match.range(at: 1)))
     }
 
+    private enum WarrantyColumnUnit {
+        case months
+        case years
+    }
+
+    private struct PriceMatch {
+        let value: Decimal
+        let range: NSRange
+    }
+
+    /// Erkennt tabellarische Garantie-Spaltenüberschriften wie `Gar.Mt.`, `Gar. Mon.`, `Garantie Mt.` oder `Gar.J.`.
+    private static func detectWarrantyColumnHeader(in lines: [String]) -> WarrantyColumnUnit? {
+        for line in lines {
+            if line.range(
+                of: #"(?i)\bgar(?:antie)?\.?\s*(?:mt|mte|mon|monate?)\.?|\bgar\.\s*m\.?"#,
+                options: .regularExpression
+            ) != nil {
+                return .months
+            }
+            if line.range(
+                of: #"(?i)\bgar(?:antie)?\.?\s*(?:j|jr|jahre?)\.?"#,
+                options: .regularExpression
+            ) != nil {
+                return .years
+            }
+        }
+        return nil
+    }
+
+    /// Extrahiert eine tabellarische Garantiespalte direkt vor dem ersten Preis auf derselben Zeile,
+    /// z. B. `"10645399 Novamatic CL 1220 24 499.95 1"` -> `("10645399 Novamatic CL 1220", 24)`.
+    private static func extractColumnarWarrantyAndNamePrefix(
+        from line: String,
+        firstPriceRange: NSRange,
+        columnUnit: WarrantyColumnUnit?
+    ) -> (nameSource: String, warrantyMonths: Int?) {
+        let nsLine = line as NSString
+        let prefix = nsLine.substring(to: firstPriceRange.location)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+        let suffix = nsLine.substring(from: firstPriceRange.location + firstPriceRange.length)
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+
+        guard let regex = try? NSRegularExpression(pattern: #"^(.*?\S)\s+(\d{1,3})$"#),
+              let match = regex.firstMatch(in: prefix, range: NSRange(location: 0, length: (prefix as NSString).length)),
+              match.numberOfRanges >= 3 else {
+            return (prefix, nil)
+        }
+
+        let nsPrefix = prefix as NSString
+        let nameWithoutWarranty = nsPrefix.substring(with: match.range(at: 1))
+        let numberString = nsPrefix.substring(with: match.range(at: 2))
+        guard let number = Int(numberString) else {
+            return (prefix, nil)
+        }
+
+        if let unit = columnUnit {
+            switch unit {
+            case .months where (1...120).contains(number):
+                return (nameWithoutWarranty, number)
+            case .years where (1...10).contains(number):
+                return (nameWithoutWarranty, number * 12)
+            default:
+                return (prefix, nil)
+            }
+        }
+
+        // Fallback ohne sichtbare Kopfzeile (z. B. abgeschnittener Foto-Ausschnitt):
+        // Nur bei typischer Garantielaufzeit + nachgestellter MwSt-Gruppenziffer (`1`/`2`/`A`/`B`)
+        let standardWarrantyMonths: Set<Int> = [6, 12, 18, 24, 36, 48, 60]
+        let hasTaxGroupSuffix = suffix.range(of: #"^[12A-D*]$"#, options: .regularExpression) != nil
+        if hasTaxGroupSuffix && standardWarrantyMonths.contains(number) {
+            return (nameWithoutWarranty, number)
+        }
+
+        return (prefix, nil)
+    }
+
     private static func extractPositivePrices(in line: String, regex: NSRegularExpression) -> [Decimal] {
+        extractPositivePriceMatches(in: line, regex: regex).map(\.value)
+    }
+
+    private static func extractPositivePriceMatches(in line: String, regex: NSRegularExpression) -> [PriceMatch] {
         let nsLine = line as NSString
         let matches = regex.matches(in: line, range: NSRange(location: 0, length: nsLine.length))
-        var values: [Decimal] = []
+        var values: [PriceMatch] = []
         for match in matches {
             var raw = nsLine.substring(with: match.range)
                 .replacingOccurrences(of: "'", with: "")
-                .replacingOccurrences(of: "\u{2019}", with: "")
+                .replacingOccurrences(of: "’", with: "")
                 .replacingOccurrences(of: " ", with: "")
 
             // Rabatte / negative Beträge (-20.00) ignorieren
@@ -626,7 +728,7 @@ enum ReceiptTextParser {
             if let value = CurrencyFormatter.parseDecimal(from: raw),
                value > 0,
                value < 100_000 {
-                values.append(value)
+                values.append(PriceMatch(value: value, range: match.range))
             }
         }
         return values
@@ -705,7 +807,7 @@ enum ReceiptTextParser {
         if line.range(of: nonProductWholeWordsPattern, options: .regularExpression) != nil {
             // Ausnahme: Wenn eine Zeile „Garantie“ + Produkt + Preis enthält, nicht allein wegen „stk“ ausschließen;
             // reine Summen/Steuer/Zahlungs-Wörter schließen wir aber konsequent aus.
-            let strictlyExcluded = #"(?i)\b(?:summe|gesamt|total|brutto|netto|mwst|ust|tax|vat|rabatt|porto|versand|pfand|bar|visa|maestro|amex|twint|datum|kasse|rechnung|beleg|tse|uid|iban|bic|tel|fax|ean|s/n|imei)\b"#
+            let strictlyExcluded = #"(?i)\b(?:summe|gesamt|total|brutto|netto|mwst|ust|tax|vat|rabatt|porto|versand|pfand|bar|visa|maestro|amex|twint|datum|kasse|rechnung|beleg|tse|uid|iban|bic|tel|fax|ean|s/n|imei|vrb|vrg|swico|sens|retour)\b"#
             if line.range(of: strictlyExcluded, options: .regularExpression) != nil {
                 return true
             }
@@ -825,7 +927,9 @@ enum ReceiptTextParser {
         let household = ["kaffee", "espresso", "siebträger", "staubsauger", "dyson", "waschmaschine",
                          "trockner", "geschirrspüler", "kühlschrank", "mikrowelle", "toaster",
                          "mixer", "wasserkocher", "bügeleisen", "airfryer", "heissluft", "küchenmaschine",
-                         "sage", "jura", "delonghi", "miele", "siemens", "braun", "nespresso", "thermomix"]
+                         "sage", "jura", "delonghi", "miele", "siemens", "braun", "nespresso", "thermomix",
+                         "novamatic", "klimagerät", "klima", "hot air", "luftentfeuchter", "ventilator",
+                         "heizlüfter", "kochfeld", "backofen", "dampfgarer"]
         if household.contains(where: { lower.contains($0) }) { return .household }
 
         let tools = ["bohrer", "akkuschrauber", "säge", "schleifer", "werkzeug", "makita",
@@ -885,7 +989,7 @@ enum ReceiptTextParser {
     // MARK: - Kaufdatum erkennen
 
     private static func extractDate(from lines: [String], referenceDate: Date) -> Date? {
-        let tomorrow = referenceDate.addingDays(1)
+        let upperBound = referenceDate.addingDays(2)
         let minDate = Calendar.current.date(from: DateComponents(year: 2000, month: 1, day: 1)) ?? .distantPast
 
         var keywordMatches: [Date] = []
@@ -897,7 +1001,7 @@ enum ReceiptTextParser {
                 continue
             }
             let hasKeyword = dateKeywords.contains { lower.contains($0) }
-            let datesInLine = findDates(in: line).filter { $0 >= minDate && $0 <= tomorrow }
+            let datesInLine = findDates(in: line).filter { $0 >= minDate && $0 <= upperBound }
 
             if hasKeyword {
                 keywordMatches.append(contentsOf: datesInLine)

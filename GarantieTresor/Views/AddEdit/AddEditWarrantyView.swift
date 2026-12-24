@@ -30,8 +30,6 @@ struct AddEditWarrantyView: View {
     var body: some View {
         NavigationStack {
             Form {
-                attachmentsSection
-
                 if let suggestion = viewModel.ocrSuggestion {
                     Section {
                         OCRSuggestionBanner(
@@ -41,6 +39,9 @@ struct AddEditWarrantyView: View {
                             isEditingSingleItem: viewModel.isEditing,
                             onApplySingle: { viewModel.applyOCRSuggestions(overwriteExisting: true) },
                             onToggleItem: { viewModel.toggleDetectedLineItem($0) },
+                            onUpdateItemWarranty: { id, months in
+                                viewModel.updateDetectedItemWarranty(id, months: months)
+                            },
                             onPickSingleItem: { viewModel.applySingleDetectedItem($0) },
                             onCreateAllSelected: {
                                 Task {
@@ -65,14 +66,29 @@ struct AddEditWarrantyView: View {
                     }
                 }
 
+                attachmentsSection
+
                 if !viewModel.ocrExtractedText.isEmpty {
                     Section {
                         DisclosureGroup(String(localized: "Erkannten Belegtext anzeigen")) {
-                            Text(viewModel.ocrExtractedText)
-                                .font(.caption.monospaced())
-                                .foregroundStyle(.secondary)
-                                .textSelection(.enabled)
-                                .padding(.vertical, 4)
+                            VStack(alignment: .leading, spacing: 8) {
+                                if viewModel.ocrSuggestion == nil {
+                                    Button {
+                                        viewModel.reparseExtractedText()
+                                    } label: {
+                                        Label(String(localized: "Geräte erneut erkennen"), systemImage: "sparkles")
+                                            .font(.caption.weight(.semibold))
+                                    }
+                                    .buttonStyle(.bordered)
+                                    .controlSize(.small)
+                                }
+
+                                Text(viewModel.ocrExtractedText)
+                                    .font(.caption.monospaced())
+                                    .foregroundStyle(.secondary)
+                                    .textSelection(.enabled)
+                                    .padding(.vertical, 4)
+                            }
                         }
                     }
                 }

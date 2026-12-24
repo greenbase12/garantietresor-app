@@ -170,4 +170,56 @@ final class OCRParserTests: XCTestCase {
         XCTAssertEqual(result.detectedLineItems[1].productName, "Bosch Kaffeemühle TSM6A013B")
         XCTAssertEqual(result.detectedLineItems[1].price, Decimal(string: "29.00"))
     }
+
+    func testRealFustReceiptMultiDeviceWithGarMtColumnAndVRB() {
+        let lines = [
+            "Fust 990001030360605260051990",
+            "5075 Schänis (1/3036) 06.05.2026 11:22",
+            "109@fust.ch / 055 619 30 60",
+            "Gar.Mt.",
+            "10645399 Novamatic CL 1220 24 499.95 1",
+            "Vorbez. Recyclingbeitrag (vRB) 28.11",
+            "10800780 Fust Hot Air Stop 12 19.95 1",
+            "Total, inki MWST CHF 519.90",
+            "VISA XXXXXX******3615 CHF -519.90",
+            "RETOUR CHF 0.00",
+            "MWST-Nummer: CHE-116.311.185",
+            "GR MWST% TOTAL MWST",
+            "1 8.10 519.90 38.96",
+            "Supercard-Nr: 2501x0xxxx7251",
+            "ALTER PUNKTESTAND Saldo 702",
+            "Superpunkte sammeln 491.79 491",
+            "SUPERPUNKTE AUS EINKAUF 491",
+            "NEUER PUNKTESTAND Total 1193",
+            "Besten Dank.",
+            "Bitte Kassabon aufbewahren. Gilt bei Geräten",
+            "als Garantieschein.",
+            "(Mit Nachbesserungsrecht, Rückgaberecht"
+        ]
+
+        let calendar = Calendar(identifier: .gregorian)
+        let refDate = calendar.date(from: DateComponents(year: 2026, month: 6, day: 1))!
+        let result = ReceiptTextParser.parse(lines: lines, referenceDate: refDate)
+
+        XCTAssertEqual(result.suggestedMerchant, "Fust")
+        XCTAssertEqual(result.suggestedCurrencyCode, "CHF")
+        XCTAssertTrue(result.hasMultipleItems)
+        XCTAssertEqual(result.detectedLineItems.count, 2)
+
+        let expectedDate = calendar.date(from: DateComponents(year: 2026, month: 5, day: 6))!
+        XCTAssertEqual(
+            calendar.startOfDay(for: result.suggestedPurchaseDate ?? .distantPast),
+            calendar.startOfDay(for: expectedDate)
+        )
+
+        XCTAssertEqual(result.detectedLineItems[0].productName, "Novamatic CL 1220")
+        XCTAssertEqual(result.detectedLineItems[0].price, Decimal(string: "499.95"))
+        XCTAssertEqual(result.detectedLineItems[0].warrantyMonths, 24)
+        XCTAssertEqual(result.detectedLineItems[0].suggestedCategory, .household)
+
+        XCTAssertEqual(result.detectedLineItems[1].productName, "Fust Hot Air Stop")
+        XCTAssertEqual(result.detectedLineItems[1].price, Decimal(string: "19.95"))
+        XCTAssertEqual(result.detectedLineItems[1].warrantyMonths, 12)
+        XCTAssertEqual(result.detectedLineItems[1].suggestedCategory, .household)
+    }
 }

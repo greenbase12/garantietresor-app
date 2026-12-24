@@ -358,6 +358,28 @@ final class AddEditWarrantyViewModel {
         detectedLineItems[idx].isSelected.toggle()
     }
 
+    func updateDetectedItemName(_ id: UUID, name: String) {
+        guard let idx = detectedLineItems.firstIndex(where: { $0.id == id }) else { return }
+        detectedLineItems[idx].productName = name
+    }
+
+    func updateDetectedItemWarranty(_ id: UUID, months: Int?) {
+        guard let idx = detectedLineItems.firstIndex(where: { $0.id == id }) else { return }
+        detectedLineItems[idx].warrantyMonths = months
+    }
+
+    /// Analysiert den bereits erkannten Belegtext erneut (z. B. falls das Banner ausgeblendet wurde).
+    func reparseExtractedText() {
+        let lines = ocrExtractedText
+            .components(separatedBy: .newlines)
+            .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
+            .filter { !$0.isEmpty }
+        guard !lines.isEmpty else { return }
+        let parsed = ReceiptTextParser.parse(lines: lines)
+        ocrSuggestion = parsed
+        detectedLineItems = parsed.detectedLineItems
+    }
+
     /// Übernimmt genau ein ausgewähltes Gerät aus einem Sammelbeleg ins Formular (mit dessen Einzelpreis & Garantie).
     func applySingleDetectedItem(_ item: DetectedReceiptLineItem) {
         productName = item.productName

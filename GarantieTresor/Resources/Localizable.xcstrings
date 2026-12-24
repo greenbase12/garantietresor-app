@@ -1186,6 +1186,16 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Restored" } }
       }
     },
+    "Garantie wählen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose Warranty" } }
+      }
+    },
+    "Geräte erneut erkennen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Re-detect Devices" } }
+      }
+    },
     "Zusammenfassung als Text teilen" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Share Summary as Text" } }

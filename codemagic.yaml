@@ -31,6 +31,22 @@ workflows:
           sed -i '' "s/CURRENT_PROJECT_VERSION: \"1\"/CURRENT_PROJECT_VERSION: \"${PROJECT_BUILD_NUMBER:-1}\"/" project.yml
           xcodegen generate
 
+      - name: Unit-Tests (OCR-Parser & Garantie-Logik) ausführen
+        script: |
+          set -e
+          SIM_ID=$(xcrun simctl list devices available iPhone -j | python3 -c "import sys,json; devs=[d for r in json.load(sys.stdin)['devices'].values() for d in r if d.get('isAvailable') and 'iPhone' in d.get('name','')]; print(devs[-1]['udid'] if devs else '')")
+          if [ -n "$SIM_ID" ]; then
+            echo "Running XCTests on simulator $SIM_ID"
+            xcodebuild test \
+              -project "$XCODE_PROJECT" \
+              -scheme "$XCODE_SCHEME" \
+              -destination "platform=iOS Simulator,id=$SIM_ID" \
+              -only-testing:GarantieTresorTests \
+              CODE_SIGNING_ALLOWED=NO
+          else
+            echo "No iPhone simulator found; skipping unit tests."
+          fi
+
       - name: Provisioning Profiles auf Xcode-Projekt anwenden
         script: |
           set -e

@@ -9,9 +9,12 @@ struct OCRSuggestionBanner: View {
     let isEditingSingleItem: Bool
     let onApplySingle: () -> Void
     let onToggleItem: (UUID) -> Void
+    let onUpdateItemWarranty: (UUID, Int) -> Void
     let onPickSingleItem: (DetectedReceiptLineItem) -> Void
     let onCreateAllSelected: () -> Void
     let onDismiss: () -> Void
+
+    private let warrantyQuickChoices = [6, 12, 24, 36, 48, 60]
 
     private var currencyCode: String {
         result.suggestedCurrencyCode ?? fallbackCurrencyCode
@@ -150,12 +153,45 @@ struct OCRSuggestionBanner: View {
                                 }
 
                                 if let months = item.warrantyMonths ?? result.suggestedWarrantyMonths {
-                                    Text(formattedWarranty(months))
+                                    Menu {
+                                        ForEach(warrantyQuickChoices, id: \.self) { optionMonths in
+                                            Button {
+                                                onUpdateItemWarranty(item.id, optionMonths)
+                                            } label: {
+                                                Text(formattedWarranty(optionMonths))
+                                            }
+                                        }
+                                    } label: {
+                                        HStack(spacing: 3) {
+                                            Text(formattedWarranty(months))
+                                            Image(systemName: "chevron.up.chevron.down")
+                                                .font(.system(size: 8, weight: .bold))
+                                        }
                                         .font(.caption2.weight(.semibold))
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
                                         .background(Color.green.opacity(0.16), in: Capsule())
                                         .foregroundStyle(.green)
+                                    }
+                                    .buttonStyle(.plain)
+                                } else {
+                                    Menu {
+                                        ForEach(warrantyQuickChoices, id: \.self) { optionMonths in
+                                            Button {
+                                                onUpdateItemWarranty(item.id, optionMonths)
+                                            } label: {
+                                                Text(formattedWarranty(optionMonths))
+                                            }
+                                        }
+                                    } label: {
+                                        Text(String(localized: "Garantie wählen"))
+                                            .font(.caption2.weight(.medium))
+                                            .padding(.horizontal, 6)
+                                            .padding(.vertical, 2)
+                                            .background(Color.secondary.opacity(0.15), in: Capsule())
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .buttonStyle(.plain)
                                 }
 
                                 Label(item.suggestedCategory.localizedTitle, systemImage: item.suggestedCategory.symbolName)
