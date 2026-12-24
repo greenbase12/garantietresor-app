@@ -205,6 +205,44 @@ final class FileStorageService: Sendable {
         FileManager.default.fileExists(atPath: fileURL(for: fileName).path)
     }
 
+    /// Dupliziert eine gespeicherte Belegdatei (inkl. Thumbnail), damit mehrere aus einem
+    /// Sammelbeleg erzeugte Geräte unabhängig voneinander gelöscht werden können.
+    func duplicateAttachmentFile(from source: StoredAttachmentMetadata) -> StoredAttachmentMetadata? {
+        let fm = FileManager.default
+        let sourceFileURL = fileURL(for: source.fileName)
+        guard fm.fileExists(atPath: sourceFileURL.path) else { return nil }
+
+        let newID = UUID().uuidString
+        let newFileName = "\(newID).\(source.fileType.fileExtension)"
+        let destinationFileURL = fileURL(for: newFileName)
+
+        do {
+            try fm.copyItem(at: sourceFileURL, to: destinationFileURL)
+        } catch {
+            return nil
+        }
+
+        var newThumbName: String? = nil
+        if let srcThumb = source.thumbnailFileName {
+            let srcThumbURL = thumbnailURL(for: srcThumb)
+            let dstThumbName = "\(newID)_thumb.jpg"
+            let dstThumbURL = thumbnailURL(for: dstThumbName)
+            if fm.fileExists(atPath: srcThumbURL.path),
+               (try? fm.copyItem(at: srcThumbURL, to: dstThumbURL)) != nil {
+                newThumbName = dstThumbName
+            }
+        }
+
+        return StoredAttachmentMetadata(
+            fileName: newFileName,
+            thumbnailFileName: newThumbName,
+            fileType: source.fileType,
+            fileSizeBytes: source.fileSizeBytes,
+            title: source.title,
+            sortOrder: source.sortOrder
+        )
+    }
+
     /// Liest die komprimierten Rohdaten für CloudKit-ExternalStorage (begrenzt auf `maxCloudSyncAttachmentBytes`).
     func loadRawDataForCloudSync(fileName: String) -> Data? {
         let url = fileURL(for: fileName)

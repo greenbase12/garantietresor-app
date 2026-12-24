@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "de",
   "strings" : {
+    "%lld Geräte auf Beleg erkannt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld Devices Detected on Receipt" } }
+      }
+    },
+    "%lld Jahre Garantie" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld Years Warranty" } }
+      }
+    },
     "%lld Belege" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld Receipts" } }
@@ -24,6 +34,16 @@
     "%@: %lld Belege" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@: %2$lld receipts" } }
+      }
+    },
+    "1 ausgewähltes Gerät direkt anlegen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add 1 Selected Device" } }
+      }
+    },
+    "1 Jahr Garantie" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "1 Year Warranty" } }
       }
     },
     "1 Tag" : {
@@ -99,6 +119,11 @@
     "Alle" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "All" } }
+      }
+    },
+    "Alle %lld ausgewählten Geräte anlegen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add All %lld Selected Devices" } }
       }
     },
     "Alle Belege bleiben standardmäßig lokal auf deinem Gerät. Bei aktiviertem iCloud-Sync nutzt die App ausschließlich deinen privaten Apple-iCloud-Speicher." : {
@@ -406,6 +431,11 @@
         "en" : { "stringUnit" : { "state" : "translated", "value" : "One-time purchase · Family Sharing supported · No subscription" } }
       }
     },
+    "Einzeln" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Single" } }
+      }
+    },
     "Einstellungen" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } }
@@ -564,6 +594,16 @@
     "GarantieTresor verwendet keine Analyse-SDKs, keine Werbenetzwerke und kein geräteübergreifendes Tracking. In-App-Käufe werden ausschließlich über Apples StoreKit abgewickelt." : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "GarantieTresor uses no analytics SDKs, no ad networks, and no cross-app tracking. In-App Purchases are handled exclusively through Apple StoreKit." } }
+      }
+    },
+    "Gerät abwählen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Deselect Device" } }
+      }
+    },
+    "Gerät auswählen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Select Device" } }
       }
     },
     "Gerätecode" : {
@@ -1109,6 +1149,11 @@
     "Vorschläge übernehmen" : {
       "localizations" : {
         "en" : { "stringUnit" : { "state" : "translated", "value" : "Apply Suggestions" } }
+      }
+    },
+    "Wähle aus, welche Geräte jeweils mit eigenem Einzelpreis und eigener Garantie angelegt werden sollen:" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Select which devices to save, each with its own individual price and warranty:" } }
       }
     },
     "Währung" : {

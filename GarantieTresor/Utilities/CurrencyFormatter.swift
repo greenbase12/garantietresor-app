@@ -14,7 +14,10 @@ enum CurrencyFormatter {
             .replacingOccurrences(of: "€", with: "")
             .replacingOccurrences(of: "EUR", with: "")
             .replacingOccurrences(of: "CHF", with: "")
+            .replacingOccurrences(of: "Fr.", with: "")
             .replacingOccurrences(of: "$", with: "")
+            .replacingOccurrences(of: "'", with: "")
+            .replacingOccurrences(of: "\u{2019}", with: "")
             .replacingOccurrences(of: " ", with: "")
 
         guard !trimmed.isEmpty else { return nil }

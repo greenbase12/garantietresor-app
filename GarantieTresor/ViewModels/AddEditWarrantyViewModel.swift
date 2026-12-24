@@ -59,6 +59,13 @@ enum WarrantyDurationPreset: Hashable, CaseIterable, Identifiable {
     }
 }
 
+/// Ergebnis beim gleichzeitigen Anlegen mehrerer erkannter Geräte von einem Sammelbeleg.
+enum BatchSaveOutcome: Equatable {
+    case saved(count: Int)
+    case paywallRequired
+    case failed
+}
+
 /// ViewModel für das Erstellen und Bearbeiten eines Belegs inkl. Kamera-Scan, Foto-/PDF-Import und OCR.
 @MainActor
 @Observable
@@ -91,6 +98,7 @@ final class AddEditWarrantyViewModel {
     private var attachmentsMarkedForDeletion: [(fileName: String, thumbName: String?)] = []
     var ocrExtractedText: String = ""
     var ocrSuggestion: OCRResult? = nil
+    var detectedLineItems: [DetectedReceiptLineItem] = []
     var isProcessingDocument: Bool = false
     var isSaving: Bool = false
     private(set) var didSave: Bool = false
@@ -297,10 +305,73 @@ final class AddEditWarrantyViewModel {
 
         if result.hasAnySuggestion {
             ocrSuggestion = result
+            detectedLineItems = result.detectedLineItems
+
+            // Gemeinsame Kopfdaten (Händler, Kaufdatum, Währung) direkt sinnvoll vorbelegen, falls noch leer
+            if let merchant = result.suggestedMerchant,
+               merchantName.trimmingCharacters(in: .whitespaces).isEmpty {
+                merchantName = merchant
+            }
+            if let currency = result.suggestedCurrencyCode {
+                currencyCode = currency
+            }
+            if let date = result.suggestedPurchaseDate, !isEditing {
+                purchaseDate = date
+                synchronizeDatesWithPurchaseDate()
+            }
+            // Bei Einzelbeleg die erkannte Garantiedauer direkt übernehmen
+            if !result.hasMultipleItems, let months = result.suggestedWarrantyMonths {
+                applyWarrantyDuration(months: months)
+            }
         }
     }
 
-    /// Übernimmt die erkannten OCR-Vorschläge in leere bzw. relevante Formularfelder.
+    func applyWarrantyDuration(months: Int) {
+        let preset = WarrantyDurationPreset.from(months: months)
+        durationPreset = preset
+        customWarrantyEndDate = purchaseDate.addingMonths(months)
+    }
+
+    func toggleDetectedLineItem(_ id: UUID) {
+        guard let idx = detectedLineItems.firstIndex(where: { $0.id == id }) else { return }
+        detectedLineItems[idx].isSelected.toggle()
+    }
+
+    /// Übernimmt genau ein ausgewähltes Gerät aus einem Sammelbeleg ins Formular (mit dessen Einzelpreis & Garantie).
+    func applySingleDetectedItem(_ item: DetectedReceiptLineItem) {
+        productName = item.productName
+        if item.suggestedCategory != .other {
+            category = item.suggestedCategory
+        }
+        if let price = item.price {
+            priceInput = price.formatted(.number.precision(.fractionLength(2)))
+        }
+        if let months = item.warrantyMonths ?? ocrSuggestion?.suggestedWarrantyMonths {
+            applyWarrantyDuration(months: months)
+        }
+        if let serial = item.serialNumber {
+            serialNumber = serial
+        }
+        if let merchant = ocrSuggestion?.suggestedMerchant,
+           merchantName.trimmingCharacters(in: .whitespaces).isEmpty {
+            merchantName = merchant
+        }
+        if let date = ocrSuggestion?.suggestedPurchaseDate {
+            purchaseDate = date
+            if let months = item.warrantyMonths ?? ocrSuggestion?.suggestedWarrantyMonths {
+                applyWarrantyDuration(months: months)
+            } else {
+                synchronizeDatesWithPurchaseDate()
+            }
+        }
+        if let currency = ocrSuggestion?.suggestedCurrencyCode {
+            currencyCode = currency
+        }
+        ocrSuggestion = nil
+        detectedLineItems = []
+    }
+
+    /// Übernimmt die erkannten OCR-Vorschläge in leere bzw. relevante Formularfelder (Einzelbeleg).
     func applyOCRSuggestions(overwriteExisting: Bool = false) {
         guard let suggestion = ocrSuggestion else { return }
 
@@ -312,9 +383,16 @@ final class AddEditWarrantyViewModel {
            overwriteExisting || productName.trimmingCharacters(in: .whitespaces).isEmpty {
             productName = product
         }
+        if let firstCategory = suggestion.detectedLineItems.first?.suggestedCategory,
+           firstCategory != .other {
+            category = firstCategory
+        }
         if let date = suggestion.suggestedPurchaseDate {
             purchaseDate = date
             synchronizeDatesWithPurchaseDate()
+        }
+        if let months = suggestion.suggestedWarrantyMonths {
+            applyWarrantyDuration(months: months)
         }
         if let price = suggestion.suggestedPrice,
            overwriteExisting || priceInput.trimmingCharacters(in: .whitespaces).isEmpty {
@@ -329,10 +407,123 @@ final class AddEditWarrantyViewModel {
         }
 
         ocrSuggestion = nil
+        detectedLineItems = []
     }
 
     func dismissOCRSuggestion() {
         ocrSuggestion = nil
+        detectedLineItems = []
+    }
+
+    /// Legt für alle ausgewählten Geräte eines Sammelbelegs jeweils einen eigenen `WarrantyItem`-Eintrag
+    /// mit individuellem Preis, eigener erkannter Garantiedauer und eigener Belegkopie an.
+    func saveSelectedBatchItems(
+        modelContext: ModelContext,
+        services: AppServices,
+        storeKit: StoreKitService,
+        existingTotalCount: Int
+    ) async -> BatchSaveOutcome {
+        let selectedItems = detectedLineItems.filter {
+            $0.isSelected && !$0.productName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        }
+        guard !selectedItems.isEmpty else { return .failed }
+
+        if !storeKit.isProUnlocked && (existingTotalCount + selectedItems.count > AppConfiguration.freeItemLimit) {
+            return .paywallRequired
+        }
+
+        isSaving = true
+        defer { isSaving = false }
+
+        let resolvedMerchant = (merchantName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? (ocrSuggestion?.suggestedMerchant ?? "")
+            : merchantName.trimmingCharacters(in: .whitespacesAndNewlines))
+        let resolvedPurchaseDate = ocrSuggestion?.suggestedPurchaseDate ?? purchaseDate
+        let resolvedCurrency = ocrSuggestion?.suggestedCurrencyCode ?? currencyCode
+        let resolvedReturnDeadline = hasReturnDeadline ? returnDeadline : nil
+        let sortedOffsets = Array(selectedReminderOffsets).sorted(by: >)
+        let fallbackMonths = ocrSuggestion?.suggestedWarrantyMonths
+            ?? durationPreset.months
+            ?? AppConfiguration.defaultWarrantyMonths
+
+        var createdItems: [WarrantyItem] = []
+
+        for (itemIndex, detected) in selectedItems.enumerated() {
+            let itemMonths = detected.warrantyMonths ?? fallbackMonths
+            let itemEndDate = resolvedPurchaseDate.addingMonths(itemMonths)
+
+            let newItem = WarrantyItem(
+                productName: detected.productName.trimmingCharacters(in: .whitespacesAndNewlines),
+                category: detected.suggestedCategory,
+                merchantName: resolvedMerchant,
+                purchaseDate: resolvedPurchaseDate,
+                warrantyDurationMonths: itemMonths,
+                warrantyEndDate: itemEndDate,
+                returnDeadline: resolvedReturnDeadline,
+                priceAmount: detected.price,
+                currencyCode: resolvedCurrency,
+                serialNumber: detected.serialNumber ?? "",
+                notes: notes.trimmingCharacters(in: .whitespacesAndNewlines),
+                ocrExtractedText: ocrExtractedText,
+                remindersEnabled: remindersEnabled,
+                reminderOffsetsDays: sortedOffsets,
+                returnReminderEnabled: returnReminderEnabled
+            )
+            modelContext.insert(newItem)
+
+            // Belegdateien anhängen: Eintrag #0 nutzt die Originaldateien, Einträge #1..N bekommen
+            // unabhängige Kopien, damit späteres Löschen eines Geräts keinen anderen Beleg zerstört.
+            for (attIndex, draft) in attachments.enumerated() {
+                let effectiveMeta: StoredAttachmentMetadata
+                if itemIndex == 0 {
+                    effectiveMeta = draft.metadata
+                } else if let copy = services.fileStorage.duplicateAttachmentFile(from: draft.metadata) {
+                    effectiveMeta = copy
+                } else {
+                    continue
+                }
+
+                let syncedData = services.fileStorage.loadRawDataForCloudSync(fileName: effectiveMeta.fileName)
+                let attachment = ReceiptAttachment(
+                    fileName: effectiveMeta.fileName,
+                    thumbnailFileName: effectiveMeta.thumbnailFileName,
+                    fileType: effectiveMeta.fileType,
+                    title: effectiveMeta.title,
+                    fileSizeBytes: effectiveMeta.fileSizeBytes,
+                    sortOrder: attIndex,
+                    syncedFileData: syncedData
+                )
+                attachment.warrantyItem = newItem
+                if newItem.attachments == nil {
+                    newItem.attachments = [attachment]
+                } else {
+                    newItem.attachments?.append(attachment)
+                }
+            }
+
+            createdItems.append(newItem)
+        }
+
+        do {
+            try modelContext.save()
+        } catch {
+            activeError = .storageFailed(error.localizedDescription)
+            return .failed
+        }
+
+        if remindersEnabled || (hasReturnDeadline && returnReminderEnabled) {
+            let status = await services.notifications.authorizationStatus()
+            if status == .notDetermined {
+                _ = try? await services.notifications.requestAuthorization()
+            }
+        }
+        for created in createdItems {
+            let snapshot = WarrantyReminderSnapshot(item: created)
+            await services.notifications.rescheduleNotifications(for: snapshot)
+        }
+
+        didSave = true
+        return .saved(count: createdItems.count)
     }
 
     // MARK: - Anhänge verwalten & Aufräumen bei Abbruch

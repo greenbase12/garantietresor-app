@@ -9,10 +9,14 @@ struct AddEditWarrantyView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.modelContext) private var modelContext
     @Environment(\.appServices) private var services
+    @Environment(StoreKitService.self) private var storeKit
+
+    @Query private var existingItems: [WarrantyItem]
 
     @State private var viewModel: AddEditWarrantyViewModel
     @State private var isShowingScanner = false
     @State private var isShowingPDFImporter = false
+    @State private var isShowingPaywall = false
     @State private var selectedPhotoItems: [PhotosPickerItem] = []
 
     private let supportedCurrencies = ["EUR", "CHF", "USD", "GBP"]
@@ -32,7 +36,30 @@ struct AddEditWarrantyView: View {
                     Section {
                         OCRSuggestionBanner(
                             result: suggestion,
-                            onApply: { viewModel.applyOCRSuggestions() },
+                            detectedItems: viewModel.detectedLineItems,
+                            fallbackCurrencyCode: viewModel.currencyCode,
+                            isEditingSingleItem: viewModel.isEditing,
+                            onApplySingle: { viewModel.applyOCRSuggestions() },
+                            onToggleItem: { viewModel.toggleDetectedLineItem($0) },
+                            onPickSingleItem: { viewModel.applySingleDetectedItem($0) },
+                            onCreateAllSelected: {
+                                Task {
+                                    let outcome = await viewModel.saveSelectedBatchItems(
+                                        modelContext: modelContext,
+                                        services: services,
+                                        storeKit: storeKit,
+                                        existingTotalCount: existingItems.count
+                                    )
+                                    switch outcome {
+                                    case .saved:
+                                        dismiss()
+                                    case .paywallRequired:
+                                        isShowingPaywall = true
+                                    case .failed:
+                                        break
+                                    }
+                                }
+                            },
                             onDismiss: { viewModel.dismissOCRSuggestion() }
                         )
                     }
@@ -111,6 +138,9 @@ struct AddEditWarrantyView: View {
             }
             .onDisappear {
                 viewModel.cleanupUnsavedFiles(services: services)
+            }
+            .sheet(isPresented: $isShowingPaywall) {
+                PaywallView()
             }
             .alert(
                 String(localized: "Hinweis"),

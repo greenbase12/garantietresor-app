@@ -70,4 +70,71 @@ final class OCRParserTests: XCTestCase {
             calendar.startOfDay(for: expectedDate)
         )
     }
+
+    func testMultiDeviceSwissReceiptWithIndividualPricesAndWarranties() {
+        let lines = [
+            "Digitec Galaxus AG",
+            "Pfingstweidstrasse 60b, 8005 Zürich",
+            "Rechnungsdatum: 18.04.2026",
+            "1x LG OLED55C4 TV 1'149.00",
+            "Garantie: 24 Monate Bring-In",
+            "1x Sonos Beam Gen 2 Soundbar 399.00",
+            "3 Jahre Herstellergarantie",
+            "S/N: SONOS-884210",
+            "1x Philips Hue Lightstrip 69.90",
+            "MwSt 8.1% 121.25 CHF",
+            "Gesamtbetrag 1'617.90 CHF"
+        ]
+
+        let calendar = Calendar(identifier: .gregorian)
+        let refDate = calendar.date(from: DateComponents(year: 2026, month: 6, day: 1))!
+        let result = ReceiptTextParser.parse(lines: lines, referenceDate: refDate)
+
+        XCTAssertEqual(result.suggestedMerchant, "Digitec")
+        XCTAssertEqual(result.suggestedCurrencyCode, "CHF")
+        XCTAssertTrue(result.hasMultipleItems)
+        XCTAssertEqual(result.detectedLineItems.count, 3)
+
+        XCTAssertEqual(result.detectedLineItems[0].productName, "LG OLED55C4 TV")
+        XCTAssertEqual(result.detectedLineItems[0].price, Decimal(string: "1149.00"))
+        XCTAssertEqual(result.detectedLineItems[0].warrantyMonths, 24)
+        XCTAssertEqual(result.detectedLineItems[0].suggestedCategory, .electronics)
+
+        XCTAssertEqual(result.detectedLineItems[1].productName, "Sonos Beam Gen 2 Soundbar")
+        XCTAssertEqual(result.detectedLineItems[1].price, Decimal(string: "399.00"))
+        XCTAssertEqual(result.detectedLineItems[1].warrantyMonths, 36)
+        XCTAssertEqual(result.detectedLineItems[1].serialNumber, "SONOS-884210")
+
+        XCTAssertEqual(result.detectedLineItems[2].productName, "Philips Hue Lightstrip")
+        XCTAssertEqual(result.detectedLineItems[2].price, Decimal(string: "69.90"))
+    }
+
+    func testTwoLineReceiptItemFormat() {
+        let lines = [
+            "Interdiscount",
+            "Datum: 10.05.2026",
+            "Dyson V15 Detect Staubsauger",
+            "CHF 599.00",
+            "2 Jahre Garantie",
+            "Jura E8 Kaffeevollautomat",
+            "CHF 1'099.00",
+            "25 Monate Garantie",
+            "Total CHF 1'698.00"
+        ]
+
+        let calendar = Calendar(identifier: .gregorian)
+        let refDate = calendar.date(from: DateComponents(year: 2026, month: 6, day: 1))!
+        let result = ReceiptTextParser.parse(lines: lines, referenceDate: refDate)
+
+        XCTAssertEqual(result.suggestedMerchant, "Interdiscount")
+        XCTAssertEqual(result.detectedLineItems.count, 2)
+        XCTAssertEqual(result.detectedLineItems[0].productName, "Dyson V15 Detect Staubsauger")
+        XCTAssertEqual(result.detectedLineItems[0].price, Decimal(string: "599.00"))
+        XCTAssertEqual(result.detectedLineItems[0].warrantyMonths, 24)
+        XCTAssertEqual(result.detectedLineItems[0].suggestedCategory, .household)
+
+        XCTAssertEqual(result.detectedLineItems[1].productName, "Jura E8 Kaffeevollautomat")
+        XCTAssertEqual(result.detectedLineItems[1].price, Decimal(string: "1099.00"))
+        XCTAssertEqual(result.detectedLineItems[1].warrantyMonths, 25)
+    }
 }
