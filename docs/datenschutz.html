@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Datenschutzerklärung / Privacy Policy – GarantieTresor</title>
+  <style>
+    :root {
+      --bg: #070c18;
+      --card: #111b30;
+      --border: rgba(255,255,255,0.1);
+      --text: #f5f7fb;
+      --muted: #a6b5d0;
+      --accent: #64b5ff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+    }
+    .container { max-width: 780px; margin: 0 auto; padding: 40px 20px 64px; }
+    .top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+    .top-nav a { color: var(--accent); text-decoration: none; font-size: 14px; font-weight: 600; }
+    .lang-btns button {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      margin-left: 6px;
+    }
+    .lang-btns button.active { background: #0a84ff; border-color: #0a84ff; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+    }
+    h1 { font-size: 28px; margin-bottom: 8px; }
+    .updated { color: var(--muted); font-size: 13px; margin-bottom: 24px; }
+    h2 { font-size: 17px; margin-top: 22px; margin-bottom: 8px; color: #fff; }
+    p, li { font-size: 15px; color: var(--muted); margin-bottom: 10px; }
+    ul { padding-left: 20px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-nav">
+      <a href="index.html">&larr; Zurück zu GarantieTresor</a>
+      <div class="lang-btns">
+        <button id="btn-de" class="active" onclick="setLang('de')">Deutsch</button>
+        <button id="btn-en" onclick="setLang('en')">English</button>
+      </div>
+    </div>
+
+    <main class="card" id="content-de">
+      <h1>Datenschutzerklärung – GarantieTresor</h1>
+      <p class="updated">Stand: Dezember 2026</p>
+
+      <h2>1. Verantwortlicher</h2>
+      <p>
+        GreenBase · Ali Shabani<br />
+        Schweiz<br />
+        E-Mail: <a href="mailto:info@greenbase.ch" style="color: var(--accent);">info@greenbase.ch</a>
+      </p>
+
+      <h2>2. Grundsatz: Lokale Datenspeicherung (Privacy by Design)</h2>
+      <p>
+        Die iOS-App „GarantieTresor“ speichert alle von dir eingegebenen Daten (Produktinformationen, Kaufdaten, Seriennummern, Notizen sowie gescannte Kassenbons, Fotos und PDF-Rechnungen) ausschließlich lokal auf deinem Endgerät. Es ist keine Registrierung erforderlich und es werden keine personenbezogenen Daten an Server des Entwicklers übertragen.
+      </p>
+
+      <h2>3. Offline-Texterkennung (OCR)</h2>
+      <p>
+        Zur automatischen Erkennung von Händler, Kaufdatum, Betrag und Seriennummer nutzt die App Apples lokales Vision-Framework sowie PDFKit. Die Verarbeitung erfolgt vollständig offline auf deinem Gerät.
+      </p>
+
+      <h2>4. Optionaler privater iCloud-Sync (CloudKit)</h2>
+      <p>
+        Sofern du in den App-Einstellungen freiwillig die iCloud-Synchronisation aktivierst, werden deine Daten über dein persönliches Apple-iCloud-Konto (CloudKit Private Database) zwischen deinen eigenen Apple-Geräten synchronisiert. Der Entwickler hat keinen Zugriff auf deine iCloud-Daten.
+      </p>
+
+      <h2>5. Geräteberechtigungen</h2>
+      <ul>
+        <li><strong>Kamera:</strong> Wird ausschließlich zum Scannen von Belegen genutzt.</li>
+        <li><strong>Fotomediathek:</strong> Es werden nur Fotos verarbeitet, die du explizit im System-Auswahldialog auswählst.</li>
+        <li><strong>Mitteilungen:</strong> Ausschließlich für lokale Erinnerungen vor Ablauf gespeicherter Fristen.</li>
+        <li><strong>Face ID / Touch ID:</strong> Optional zum lokalen Entsperren der App. Biometrische Daten verlassen dein Gerät nie.</li>
+      </ul>
+
+      <h2>6. In-App-Käufe (StoreKit 2)</h2>
+      <p>
+        Der optionale Einmalkauf „GarantieTresor Pro“ sowie die Wiederherstellung von Käufen werden ausschließlich über Apple (App Store / StoreKit) abgewickelt. Der Entwickler erhält keine Zahlungs- oder Kontodaten.
+      </p>
+
+      <h2>7. Kein Tracking, keine Analyse-SDKs, keine Werbung</h2>
+      <p>
+        GarantieTresor bindet keine Drittanbieter-Analyse-SDKs, keine Werbenetzwerke und kein geräteübergreifendes Tracking ein.
+      </p>
+
+      <h2>8. Datenexport, Löschung &amp; Betroffenenrechte</h2>
+      <p>
+        Du kannst Einträge jederzeit in der App löschen oder als JSON-Datei exportieren. Durch Deinstallation der App werden alle lokal gespeicherten Daten vollständig entfernt. Bei Kontaktaufnahme per E-Mail verarbeiten wir deine Angaben ausschließlich zur Beantwortung deiner Anfrage (Art. 6 Abs. 1 lit. b / f DSGVO).
+      </p>
+    </main>
+
+    <main class="card hidden" id="content-en">
+      <h1>Privacy Policy – GarantieTresor</h1>
+      <p class="updated">Last updated: December 2026</p>
+
+      <h2>1. Data Controller</h2>
+      <p>
+        GreenBase · Ali Shabani<br />
+        Switzerland<br />
+        Email: <a href="mailto:info@greenbase.ch" style="color: var(--accent);">info@greenbase.ch</a>
+      </p>
+
+      <h2>2. Local-First Storage (Privacy by Design)</h2>
+      <p>
+        The iOS app “GarantieTresor” stores all product entries, purchase dates, serial numbers, notes, and scanned receipts or PDF invoices exclusively on your device. No account registration is required and no personal data is sent to developer servers.
+      </p>
+
+      <h2>3. Offline Text Recognition (OCR)</h2>
+      <p>
+        Automatic detection of merchant, purchase date, price, and serial number runs completely offline on-device using Apple's Vision framework and PDFKit.
+      </p>
+
+      <h2>4. Optional Private iCloud Sync (CloudKit)</h2>
+      <p>
+        If you voluntarily enable iCloud Sync in Settings, your entries and compressed receipts sync across your own Apple devices using your private Apple iCloud account (CloudKit Private Database). The developer has no access to this data.
+      </p>
+
+      <h2>5. Device Permissions</h2>
+      <ul>
+        <li><strong>Camera:</strong> Used solely when scanning receipts.</li>
+        <li><strong>Photo Library:</strong> Only photos you explicitly pick via the system picker are accessed.</li>
+        <li><strong>Notifications:</strong> Used solely for local warranty and return-deadline reminders.</li>
+        <li><strong>Face ID / Touch ID:</strong> Optional local app lock. Biometric data never leaves your device.</li>
+      </ul>
+
+      <h2>6. In-App Purchases (StoreKit 2)</h2>
+      <p>
+        The optional one-time “GarantieTresor Pro” upgrade and purchase restoration are processed exclusively by Apple via StoreKit. The developer never receives payment details.
+      </p>
+
+      <h2>7. No Tracking, No Analytics, No Ads</h2>
+      <p>
+        GarantieTresor contains zero third-party analytics SDKs, zero ad networks, and zero tracking.
+      </p>
+
+      <h2>8. Export, Deletion &amp; Contact</h2>
+      <p>
+        You can delete entries anytime or export all metadata as JSON. Uninstalling the app removes all local data. If you email support, your message is used solely to answer your inquiry.
+      </p>
+    </main>
+  </div>
+
+  <script>
+    function setLang(lang) {
+      document.getElementById('content-de').classList.toggle('hidden', lang !== 'de');
+      document.getElementById('content-en').classList.toggle('hidden', lang !== 'en');
+      document.getElementById('btn-de').classList.toggle('active', lang === 'de');
+      document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+    }
+  </script>
+</body>
+</html>

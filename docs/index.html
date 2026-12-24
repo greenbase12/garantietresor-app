@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GarantieTresor – Kassenbons, Seriennummern & Garantiefristen für iPhone</title>
+  <link rel="icon" type="image/png" href="icon.png" />
+  <meta name="description" content="GarantieTresor verwaltet Kassenbons, PDF-Rechnungen, Seriennummern und Garantiefristen 100 % lokal auf deinem iPhone – ohne Login, ohne Abo." />
+  <style>
+    :root {
+      --bg: #070c18;
+      --card: #111b30;
+      --border: rgba(255,255,255,0.1);
+      --text: #f5f7fb;
+      --muted: #a6b5d0;
+      --accent: #0a84ff;
+      --green: #30d158;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top left, #10244a 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+    .container { max-width: 880px; margin: 0 auto; padding: 48px 20px 64px; }
+    header { text-align: center; margin-bottom: 48px; }
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(10,132,255,0.16);
+      border: 1px solid rgba(10,132,255,0.4);
+      color: #64b5ff;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+    h1 { font-size: clamp(32px, 6vw, 48px); font-weight: 800; letter-spacing: -0.02em; margin-bottom: 14px; }
+    .lead { color: var(--muted); font-size: 18px; max-width: 620px; margin: 0 auto 28px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-bottom: 44px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+    }
+    .card h2 { font-size: 17px; margin-bottom: 8px; }
+    .card p { font-size: 14px; color: var(--muted); }
+    .support-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+      margin-bottom: 36px;
+    }
+    .support-box h2 { font-size: 22px; margin-bottom: 10px; }
+    .support-box p { color: var(--muted); font-size: 15px; margin-bottom: 18px; }
+    .btn {
+      display: inline-block;
+      padding: 12px 24px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 15px;
+      margin: 6px;
+    }
+    .btn-secondary {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+    footer a { color: #64b5ff; text-decoration: none; margin: 0 10px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <img src="icon.png" alt="GarantieTresor App Icon" style="width:92px;height:92px;border-radius:22px;box-shadow:0 12px 32px rgba(10,132,255,0.35);margin-bottom:16px;" />
+      <br />
+      <div class="badge">iOS App · 100 % lokal · Kein Abo</div>
+      <h1>GarantieTresor</h1>
+      <p class="lead">
+        Verwalte Kassenbons, PDF-Rechnungen, Seriennummern und Garantiefristen sicher auf deinem iPhone – mit Offline-Texterkennung und rechtzeitigen Erinnerungen.
+      </p>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <h2>Scan &amp; Offline-OCR</h2>
+        <p>Scanne Belege mit der Kamera oder importiere PDFs. Händler, Kaufdatum, Preis und Seriennummer werden lokal auf deinem Gerät erkannt.</p>
+      </div>
+      <div class="card">
+        <h2>Fristen &amp; Erinnerungen</h2>
+        <p>Behalte aktive, bald ablaufende und abgelaufene Garantien sowie Rückgabefristen im Blick – mit lokalen Push-Erinnerungen (z. B. 30 / 7 / 1 Tag vorher).</p>
+      </div>
+      <div class="card">
+        <h2>100 % Datenschutz</h2>
+        <p>Kein eigenes Backend, kein Konto-Zwang, kein Tracking. Optionaler Sync läuft ausschließlich über dein privates Apple-iCloud-Konto.</p>
+      </div>
+      <div class="card">
+        <h2>Garantiefall-PDF &amp; Face ID</h2>
+        <p>Exportiere im Garantiefall ein versandfertiges PDF aus Produktdaten und Belegseiten und schütze deine Sammlung optional mit Face ID.</p>
+      </div>
+    </section>
+
+    <section class="support-box" id="support">
+      <h2>Support &amp; Kontakt</h2>
+      <p>
+        Du hast eine Frage, einen Fehler entdeckt oder einen Feature-Wunsch zu GarantieTresor?
+        Schreib uns jederzeit per E-Mail – wir antworten in der Regel innerhalb von 48 Stunden.
+      </p>
+      <a class="btn" href="mailto:info@greenbase.ch?subject=Support%20GarantieTresor">E-Mail an Support senden</a>
+      <a class="btn btn-secondary" href="datenschutz.html">Datenschutzerklärung lesen</a>
+    </section>
+
+    <footer>
+      <p>
+        &copy; 2026 GarantieTresor ·
+        <a href="datenschutz.html">Datenschutz / Privacy Policy</a> ·
+        <a href="#support">Support</a>
+      </p>
+    </footer>
+  </div>
+</body>
+</html>

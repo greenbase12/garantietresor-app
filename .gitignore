@@ -1,0 +1,15 @@
+# Xcode / macOS
+.DS_Store
+*.xcodeproj/
+*.xcworkspace/xcuserdata/
+xcuserdata/
+DerivedData/
+build/
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# SwiftPM / Misc
+.swiftpm/
+.build/
+*.log

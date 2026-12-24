@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>de</string>
+	<key>CFBundleDisplayName</key>
+	<string>GarantieTresor</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>GarantieTresor verwendet die Kamera, um Kassenbons, Rechnungen und Seriennummern lokal auf deinem Gerät zu scannen.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>GarantieTresor nutzt Face ID, um deine gespeicherten Kassenbons, Rechnungen und Seriennummern optional vor unbefugtem Zugriff zu schützen.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>GarantieTresor greift nur auf ausgewählte Fotos zu, um bestehende Kassenbons oder Produktbilder einem Garantie-Eintrag hinzuzufügen.</string>
+</dict>
+</plist>

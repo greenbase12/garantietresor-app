@@ -1,0 +1,1146 @@
+{
+  "sourceLanguage" : "de",
+  "strings" : {
+    "%lld Belege" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld Receipts" } }
+      }
+    },
+    "%lld Monate" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld Months" } }
+      }
+    },
+    "%lld Tage" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld Days" } }
+      }
+    },
+    "%lld von %lld kostenlosen Belegen genutzt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$lld of %2$lld free receipts used" } }
+      }
+    },
+    "%@: %lld Belege" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%1$@: %2$lld receipts" } }
+      }
+    },
+    "1 Tag" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "1 Day" } }
+      }
+    },
+    "1. Lokale Speicherung" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "1. Local Storage" } }
+      }
+    },
+    "12 Monate" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "12 Months" } }
+      }
+    },
+    "2. Offline-Texterkennung (OCR)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "2. Offline Text Recognition (OCR)" } }
+      }
+    },
+    "24 Monate" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "24 Months" } }
+      }
+    },
+    "3. Optionaler iCloud-Sync" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "3. Optional iCloud Sync" } }
+      }
+    },
+    "36 Monate" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "36 Months" } }
+      }
+    },
+    "4. Kein Tracking & keine Werbung" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "4. No Tracking & No Ads" } }
+      }
+    },
+    "5 Jahre" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "5 Years" } }
+      }
+    },
+    "5. Berechtigungen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "5. Permissions" } }
+      }
+    },
+    "6 Monate" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "6 Months" } }
+      }
+    },
+    "Abbrechen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Cancel" } }
+      }
+    },
+    "Abgelaufen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Expired" } }
+      }
+    },
+    "Aktiv" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Active" } }
+      }
+    },
+    "Alle" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "All" } }
+      }
+    },
+    "Alle Belege bleiben standardmäßig lokal auf deinem Gerät. Bei aktiviertem iCloud-Sync nutzt die App ausschließlich deinen privaten Apple-iCloud-Speicher." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "All receipts stay locally on your device by default. When iCloud Sync is enabled, the app uses your private Apple iCloud storage only." } }
+      }
+    },
+    "Alle Daten als JSON exportieren" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Export All Data as JSON" } }
+      }
+    },
+    "Alle von dir erfassten Produktdaten, Seriennummern, Notizen sowie gescannten Kassenbons und PDF-Rechnungen werden ausschließlich lokal auf deinem Gerät gespeichert. Es gibt keinen eigenen Server und keinen Benutzerkonto-Zwang." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "All product details, serial numbers, notes, and scanned receipts or PDF invoices are stored locally on your device. There is no developer server and no account required." } }
+      }
+    },
+    "Als Garantiefall-PDF exportieren" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Export Warranty Claim PDF" } }
+      }
+    },
+    "An Rückgabefrist erinnern" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remind About Return Deadline" } }
+      }
+    },
+    "Anhang entfernen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remove Attachment" } }
+      }
+    },
+    "App-Version" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "App Version" } }
+      }
+    },
+    "Auf diesem Gerät ist keine Mail-App eingerichtet. Die Adresse %@ wurde in die Zwischenablage kopiert." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No Mail app is configured on this device. The address %@ has been copied to your clipboard." } }
+      }
+    },
+    "Auf diesem Gerät ist weder Face ID/Touch ID noch ein Gerätecode eingerichtet." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Neither Face ID/Touch ID nor a device passcode is set up on this device." } }
+      }
+    },
+    "Auf Pro upgraden" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Upgrade to Pro" } }
+      }
+    },
+    "Aus Beleg erkannt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Detected from Receipt" } }
+      }
+    },
+    "Auto & Fahrrad" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Auto & Bike" } }
+      }
+    },
+    "Bald fällig" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Due Soon" } }
+      }
+    },
+    "Bearbeiten" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit" } }
+      }
+    },
+    "Beleg" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Receipt" } }
+      }
+    },
+    "Beleg / Rechnung" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Receipt / Invoice" } }
+      }
+    },
+    "Beleg bearbeiten" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Edit Receipt" } }
+      }
+    },
+    "Beleg dauerhaft löschen?" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Permanently delete receipt?" } }
+      }
+    },
+    "Beleg hinzufügen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add Receipt" } }
+      }
+    },
+    "Beleg löschen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete Receipt" } }
+      }
+    },
+    "Beleg mit Kamera scannen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Scan Receipt with Camera" } }
+      }
+    },
+    "Beleg nicht gefunden" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Receipt Not Found" } }
+      }
+    },
+    "Beleg vergrößern" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Zoom Receipt" } }
+      }
+    },
+    "Beleg wird komprimiert & lokal analysiert …" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Compressing & analyzing receipt locally…" } }
+      }
+    },
+    "Beleg-Speicherbedarf" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Receipt Storage Used" } }
+      }
+    },
+    "Benachrichtigungen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications" } }
+      }
+    },
+    "Benachrichtigungen sind in den iOS-Einstellungen deaktiviert." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notifications are disabled in iOS Settings." } }
+      }
+    },
+    "Benutzerdefiniert" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Custom" } }
+      }
+    },
+    "Bestätige deine Identität, um die App-Sperre für GarantieTresor zu aktivieren." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Confirm your identity to enable App Lock for GarantieTresor." } }
+      }
+    },
+    "Betrag" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Amount" } }
+      }
+    },
+    "Bitte prüfe deine Internetverbindung und lade die Kaufoption erneut." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Please check your internet connection and reload the purchase option." } }
+      }
+    },
+    "Das ausgewählte Dokument konnte nicht gelesen werden." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The selected document could not be read." } }
+      }
+    },
+    "Das Pro-Upgrade ist derzeit nicht verfügbar. Bitte prüfe deine Internetverbindung und versuche es erneut." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The Pro upgrade is currently unavailable. Please check your internet connection and try again." } }
+      }
+    },
+    "Datei konnte nicht gespeichert werden: %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "File could not be saved: %@" } }
+      }
+    },
+    "Daten & Sicherung" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Data & Backup" } }
+      }
+    },
+    "Datenschutz" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy" } }
+      }
+    },
+    "Datenschutz & Support" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy & Support" } }
+      }
+    },
+    "Datenschutzerklärung" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Privacy Policy" } }
+      }
+    },
+    "Deaktiviert" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Disabled" } }
+      }
+    },
+    "Dein Kauf wartet auf Bestätigung (z. B. Familienfreigabe). Pro wird automatisch aktiviert, sobald er freigegeben wurde." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your purchase is pending approval (e.g. Ask to Buy). Pro will unlock automatically once approved." } }
+      }
+    },
+    "Dein Pro-Kauf wurde erfolgreich wiederhergestellt." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your Pro purchase has been restored." } }
+      }
+    },
+    "Deine Belege sind geschützt." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your receipts are protected." } }
+      }
+    },
+    "Deine Daten gehören dir" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Your Data Belongs to You" } }
+      }
+    },
+    "Der Eintrag, alle gespeicherten Belegdateien und geplante Erinnerungen werden entfernt." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The entry, all stored receipt files, and scheduled reminders will be removed." } }
+      }
+    },
+    "Der gespeicherte Beleg wurde auf dem Gerät nicht gefunden." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The stored receipt was not found on this device." } }
+      }
+    },
+    "Der Kamera-Scanner ist auf diesem Gerät nicht verfügbar. Du kannst stattdessen Fotos oder PDFs importieren." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The document camera scanner is unavailable on this device. You can import photos or PDFs instead." } }
+      }
+    },
+    "Der Kauf konnte nicht abgeschlossen werden: %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The purchase could not be completed: %@" } }
+      }
+    },
+    "Der Kaufbeleg konnte nicht verifiziert werden. Bitte versuche „Käufe wiederherstellen“." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The purchase receipt could not be verified. Please try “Restore Purchases”." } }
+      }
+    },
+    "Details" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Details" } }
+      }
+    },
+    "Die automatische Erkennung von Händler, Kaufdatum und Kaufpreis erfolgt vollständig lokal über Apples Vision-Framework. Keine Bilder oder Texte werden an Dritte übertragen." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Automatic recognition of merchant, purchase date, and price runs completely on-device using Apple's Vision framework. No images or text are sent to third parties." } }
+      }
+    },
+    "Die Garantie für %@%@ läuft heute ab." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The warranty for %1$@%2$@ expires today." } }
+      }
+    },
+    "Die Garantie für %@%@ läuft in %lld Tagen ab." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The warranty for %1$@%2$@ expires in %3$lld days." } }
+      }
+    },
+    "Die Garantie für %@%@ läuft morgen ab." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The warranty for %1$@%2$@ expires tomorrow." } }
+      }
+    },
+    "Die gespeicherte Datei ist auf diesem Gerät nicht mehr vorhanden." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The saved file is no longer available on this device." } }
+      }
+    },
+    "Die Rückgabefrist für %@ endet in %lld Tagen." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The return window for %1$@ ends in %2$lld days." } }
+      }
+    },
+    "Die Rückgabefrist für %@ endet morgen." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "The return window for %@ ends tomorrow." } }
+      }
+    },
+    "Eigenes Datum" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Custom Date" } }
+      }
+    },
+    "Ein fairer Einmalkauf unterstützt laufende Pflege und zukünftige iOS-Updates." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "A fair one-time purchase supports ongoing maintenance and future iOS updates." } }
+      }
+    },
+    "Einmal zahlen. Dauerhaft sicher." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pay Once. Protected Forever." } }
+      }
+    },
+    "Einmalkauf – kein Abo (%lld/%lld kostenlose Belege genutzt)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "One-time purchase – no subscription (%1$lld/%2$lld free receipts used)" } }
+      }
+    },
+    "Einmalkauf · Familienfreigabe unterstützt · Kein Abo" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "One-time purchase · Family Sharing supported · No subscription" } }
+      }
+    },
+    "Einstellungen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Settings" } }
+      }
+    },
+    "Elektronik" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Electronics" } }
+      }
+    },
+    "Entsperre GarantieTresor, um deine Belege und Garantien anzuzeigen." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlock GarantieTresor to view your receipts and warranties." } }
+      }
+    },
+    "Erinnerung konnte nicht geplant werden: %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reminder could not be scheduled: %@" } }
+      }
+    },
+    "Erinnerungen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reminders" } }
+      }
+    },
+    "Erinnerungszeitpunkte" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reminder Schedule" } }
+      }
+    },
+    "Erneut laden" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reload" } }
+      }
+    },
+    "Erstelle mit einem Tipp ein versandfertiges PDF aus Produktdaten und Belegseiten." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Create a ready-to-send PDF combining product metadata and receipt pages in one tap." } }
+      }
+    },
+    "Erstellt am %@ mit %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Created on %1$@ with %2$@" } }
+      }
+    },
+    "Ersten Beleg hinzufügen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add First Receipt" } }
+      }
+    },
+    "Export fehlgeschlagen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Export Failed" } }
+      }
+    },
+    "Export fehlgeschlagen: %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Export failed: %@" } }
+      }
+    },
+    "Fehler" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Error" } }
+      }
+    },
+    "Fertig" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Done" } }
+      }
+    },
+    "Filter zurücksetzen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reset Filters" } }
+      }
+    },
+    "Foto %lld" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Photo %lld" } }
+      }
+    },
+    "Foto aus Mediathek wählen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose Photo from Library" } }
+      }
+    },
+    "Für diese Apple-ID wurde kein früherer Pro-Kauf gefunden." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No previous Pro purchase was found for this Apple ID." } }
+      }
+    },
+    "Garantie" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Warranty" } }
+      }
+    },
+    "Garantie bis" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Warranty Until" } }
+      }
+    },
+    "Garantie bis %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Warranty until %@" } }
+      }
+    },
+    "Garantie endet am" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Warranty Ends On" } }
+      }
+    },
+    "Garantie-Enddatum" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Warranty End Date" } }
+      }
+    },
+    "Garantie-Erinnerung: %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Warranty Reminder: %@" } }
+      }
+    },
+    "Garantie-Erinnerungen aktiv" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Warranty Reminders Enabled" } }
+      }
+    },
+    "Garantie-Nachweis" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Warranty Summary" } }
+      }
+    },
+    "Garantiedauer" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Warranty Duration" } }
+      }
+    },
+    "Garantiefall & Teilen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Warranty Claim & Share" } }
+      }
+    },
+    "Garantiefall-PDF-Export" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Warranty Claim PDF Export" } }
+      }
+    },
+    "GarantieTresor Pro" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "GarantieTresor Pro" } }
+      }
+    },
+    "GarantieTresor Pro wurde erfolgreich wiederhergestellt." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "GarantieTresor Pro has been restored." } }
+      }
+    },
+    "GarantieTresor verwendet keine Analyse-SDKs, keine Werbenetzwerke und kein geräteübergreifendes Tracking. In-App-Käufe werden ausschließlich über Apples StoreKit abgewickelt." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "GarantieTresor uses no analytics SDKs, no ad networks, and no cross-app tracking. In-App Purchases are handled exclusively through Apple StoreKit." } }
+      }
+    },
+    "Gerätecode" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Passcode" } }
+      }
+    },
+    "Gerätecode verwenden" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Use Passcode" } }
+      }
+    },
+    "Gespeicherte Belege" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Stored Receipts" } }
+      }
+    },
+    "Gespeichertes Produkt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Saved Product" } }
+      }
+    },
+    "Händler" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Merchant" } }
+      }
+    },
+    "Händler / Shop" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Merchant / Store" } }
+      }
+    },
+    "Haushalt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Household" } }
+      }
+    },
+    "Hinweis" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notice" } }
+      }
+    },
+    "iCloud-Sync wurde aktiviert. Starte GarantieTresor einmal neu, damit die Synchronisation über dein privates iCloud-Konto beginnt." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "iCloud Sync enabled. Restart GarantieTresor once to start syncing via your private iCloud account." } }
+      }
+    },
+    "iCloud-Sync wurde deaktiviert. Nach einem Neustart bleiben alle Daten ausschließlich lokal auf diesem Gerät." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "iCloud Sync disabled. After restarting, all data will remain exclusively on this device." } }
+      }
+    },
+    "iCloud-Synchronisation" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "iCloud Sync" } }
+      }
+    },
+    "In iOS-Einstellungen öffnen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open iOS Settings" } }
+      }
+    },
+    "JPEG-Kompression fehlgeschlagen." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "JPEG compression failed." } }
+      }
+    },
+    "Kamera, Fotomediathek und lokale Mitteilungen werden nur genutzt, wenn du die jeweilige Funktion aktiv verwendest, und können jederzeit in den iOS-Einstellungen widerrufen werden." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Camera, Photo Library, and local Notifications are only used when you actively use those features and can be revoked anytime in iOS Settings." } }
+      }
+    },
+    "Kategorie" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Category" } }
+      }
+    },
+    "Kaufdatum" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Purchase Date" } }
+      }
+    },
+    "Kaufdatum (älteste)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Purchase Date (Oldest)" } }
+      }
+    },
+    "Kaufdatum (neueste)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Purchase Date (Newest)" } }
+      }
+    },
+    "Käufe wiederherstellen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restore Purchases" } }
+      }
+    },
+    "Kaufpreis" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Purchase Price" } }
+      }
+    },
+    "Kaufpreis (z. B. 149,99)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Price (e.g. 149.99)" } }
+      }
+    },
+    "Kein Abo, kein Benutzerkonto, volle Privatsphäre auf deinem Gerät." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No subscription, no account, complete privacy on your device." } }
+      }
+    },
+    "Kein Beleg angehängt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No receipt attached" } }
+      }
+    },
+    "Kein Kauf gefunden" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No Purchase Found" } }
+      }
+    },
+    "Keine passenden Belege" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No Matching Receipts" } }
+      }
+    },
+    "Kontakt & Feedback" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Contact & Feedback" } }
+      }
+    },
+    "Läuft bald ab" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Expiring Soon" } }
+      }
+    },
+    "Läuft heute ab" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Expires Today" } }
+      }
+    },
+    "Lokale Mitteilungen werden jeweils um 09:00 Uhr auf diesem Gerät ausgelöst." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Local notifications are delivered at 9:00 AM on this device." } }
+      }
+    },
+    "Löschen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Delete" } }
+      }
+    },
+    "Mit %@ entsperren" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlock with %@" } }
+      }
+    },
+    "Mit %@ schützen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Protect with %@" } }
+      }
+    },
+    "Mitteilungen aktivieren" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Enable Notifications" } }
+      }
+    },
+    "Mitteilungsstatus" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notification Status" } }
+      }
+    },
+    "Möbel" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Furniture" } }
+      }
+    },
+    "Mode" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Fashion" } }
+      }
+    },
+    "Name (A–Z)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Name (A–Z)" } }
+      }
+    },
+    "Neuen Beleg hinzufügen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Add New Receipt" } }
+      }
+    },
+    "Neuer Beleg" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "New Receipt" } }
+      }
+    },
+    "Noch %lld Tage" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "%lld Days Left" } }
+      }
+    },
+    "Noch 1 Tag" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "1 Day Left" } }
+      }
+    },
+    "Noch keine Belege" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "No Receipts Yet" } }
+      }
+    },
+    "Noch nicht angefragt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Not Requested Yet" } }
+      }
+    },
+    "Notizen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notes" } }
+      }
+    },
+    "Notizen (z. B. Zubehör, Garantiebedingungen)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Notes (e.g. accessories, warranty terms)" } }
+      }
+    },
+    "Öffnet die Vollbildansicht mit Zoom" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Opens full-screen zoomable preview" } }
+      }
+    },
+    "OK" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "OK" } }
+      }
+    },
+    "Online-Datenschutzerklärung öffnen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Open Online Privacy Policy" } }
+      }
+    },
+    "Optionaler iCloud-Sync" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Optional iCloud Sync" } }
+      }
+    },
+    "Passe deine Suche oder die aktiven Filter an." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Adjust your search or active filters." } }
+      }
+    },
+    "PDF-Datei konnte nicht geschrieben werden." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "PDF file could not be written." } }
+      }
+    },
+    "PDF-Deckblatt konnte nicht erstellt werden." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "PDF summary cover page could not be created." } }
+      }
+    },
+    "PDF-Rechnung importieren" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Import PDF Invoice" } }
+      }
+    },
+    "Preis wird vom App Store geladen …" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Loading price from App Store…" } }
+      }
+    },
+    "Privater iCloud-Sync" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Private iCloud Sync" } }
+      }
+    },
+    "Pro aktiv" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pro Active" } }
+      }
+    },
+    "Pro freischalten – %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlock Pro – %@" } }
+      }
+    },
+    "Pro ist bereits freigeschaltet" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Pro is already unlocked" } }
+      }
+    },
+    "Produkt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Product" } }
+      }
+    },
+    "Produkt derzeit nicht erreichbar" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Product Currently Unavailable" } }
+      }
+    },
+    "Produkt, Händler, Seriennummer oder Belegtext …" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Product, merchant, serial number, or receipt text…" } }
+      }
+    },
+    "Produktdetails" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Product Details" } }
+      }
+    },
+    "Produktname *" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Product Name *" } }
+      }
+    },
+    "Rückgabe möglich bis" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Returnable Until" } }
+      }
+    },
+    "Rückgabefrist" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Return Deadline" } }
+      }
+    },
+    "Rückgabefrist (optional)" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Return Window (Optional)" } }
+      }
+    },
+    "Rückgabefrist erfassen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Track Return Window" } }
+      }
+    },
+    "Rückgabefrist: %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Return Deadline: %@" } }
+      }
+    },
+    "Scan Seite %lld" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Scan Page %lld" } }
+      }
+    },
+    "Scanne deinen ersten Kassenbon oder importiere eine PDF-Rechnung. Alle Daten bleiben privat auf deinem Gerät." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Scan your first receipt or import a PDF invoice. All data stays private on your device." } }
+      }
+    },
+    "Schließen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Close" } }
+      }
+    },
+    "Seriennummer" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Serial Number" } }
+      }
+    },
+    "Seriennummer / IMEI" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Serial Number / IMEI" } }
+      }
+    },
+    "Seriennummer kopieren" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Copy Serial Number" } }
+      }
+    },
+    "Seriennummer kopiert" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Serial Number Copied" } }
+      }
+    },
+    "Sicherheit" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Security" } }
+      }
+    },
+    "Sonstiges" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Other" } }
+      }
+    },
+    "Sortieren" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sort" } }
+      }
+    },
+    "Sortieren nach" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sort By" } }
+      }
+    },
+    "Sortierung wählen: %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Choose Sort Order: %@" } }
+      }
+    },
+    "Speichere beliebig viele Produkte, Kassenbons und Rechnungen statt maximal %lld." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Store unlimited products, receipts, and invoices instead of up to %lld." } }
+      }
+    },
+    "Speichern" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Save" } }
+      }
+    },
+    "Sperrt GarantieTresor automatisch im Hintergrund und schützt Belege im App-Umschalter." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Automatically locks GarantieTresor in the background and hides receipts in the App Switcher." } }
+      }
+    },
+    "Sport & Freizeit" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sports & Leisure" } }
+      }
+    },
+    "Standard-Erinnerungen vor Ablauf" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Default Reminders Before Expiry" } }
+      }
+    },
+    "Standard-Garantiedauer" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Default Warranty Duration" } }
+      }
+    },
+    "Standardwerte für neue Belege" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Defaults for New Receipts" } }
+      }
+    },
+    "Status" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Status" } }
+      }
+    },
+    "Status: %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Status: %@" } }
+      }
+    },
+    "Support-E-Mail kopiert" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Support Email Copied" } }
+      }
+    },
+    "Synchronisiere deine Einträge privat über dein eigenes Apple-iCloud-Konto." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Sync your entries privately via your own Apple iCloud account." } }
+      }
+    },
+    "Teilen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Share" } }
+      }
+    },
+    "Texterkennung fehlgeschlagen: %@" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Text recognition failed: %@" } }
+      }
+    },
+    "Texterkennung läuft vollständig offline auf deinem Gerät." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Text recognition runs completely offline on your device." } }
+      }
+    },
+    "Übersicht" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Overview" } }
+      }
+    },
+    "Unabhängige Entwicklung unterstützen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Support Indie Development" } }
+      }
+    },
+    "Unbegrenzte Belege" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlimited Receipts" } }
+      }
+    },
+    "Unbegrenzte Belege, PDF-Export & iCloud-Sync freigeschaltet." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unlimited receipts, PDF export & iCloud Sync unlocked." } }
+      }
+    },
+    "Unbekannt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unknown" } }
+      }
+    },
+    "Unbekannter Kaufstatus." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Unknown purchase state." } }
+      }
+    },
+    "Unbenanntes Produkt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Untitled Product" } }
+      }
+    },
+    "Upgrade auf Pro für unbegrenzte Belege, PDF-Export & iCloud-Sync" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Upgrade to Pro for unlimited receipts, PDF export & iCloud Sync" } }
+      }
+    },
+    "Vielen Dank! GarantieTresor Pro ist jetzt freigeschaltet." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Thank you! GarantieTresor Pro is now unlocked." } }
+      }
+    },
+    "Vor %lld Tagen abgelaufen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Expired %lld days ago" } }
+      }
+    },
+    "Vor 1 Tag abgelaufen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Expired 1 day ago" } }
+      }
+    },
+    "Vor Ablauf erinnern" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Remind Before Expiry" } }
+      }
+    },
+    "Vorlaufzeit" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Reminder Lead Time" } }
+      }
+    },
+    "Vorschläge ausblenden" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Dismiss Suggestions" } }
+      }
+    },
+    "Vorschläge übernehmen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Apply Suggestions" } }
+      }
+    },
+    "Währung" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Currency" } }
+      }
+    },
+    "Weitere Angaben" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Additional Details" } }
+      }
+    },
+    "Wenn du in den Einstellungen die iCloud-Synchronisation aktivierst, werden deine Daten über dein persönliches, verschlüsseltes Apple-iCloud-Konto (CloudKit Private Database) zwischen deinen eigenen Geräten abgeglichen. Der Entwickler hat keinen Zugriff auf diese Daten." : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "When you enable iCloud Sync in Settings, your data syncs across your own devices using your private, encrypted Apple iCloud account (CloudKit Private Database). The developer has no access to this data." } }
+      }
+    },
+    "Werkzeug" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Tools" } }
+      }
+    },
+    "Wiederhergestellt" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Restored" } }
+      }
+    },
+    "Zusammenfassung als Text teilen" : {
+      "localizations" : {
+        "en" : { "stringUnit" : { "state" : "translated", "value" : "Share Summary as Text" } }
+      }
+    }
+  },
+  "version" : "1.0"
+}
