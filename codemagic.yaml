@@ -7,36 +7,35 @@ workflows:
     instance_type: mac_mini_m2
 
     integrations:
-      # In Codemagic unter Teams -> Integrations -> Developer Portal anlegen
-      # und den Namen hier ggf. exakt abgleichen:
       app_store_connect: AppStoreConnectKey
 
     environment:
-      ios_signing:
-        distribution_type: app_store
-        # Exakt deine eindeutige Bundle-ID (muss mit App Store Connect & project.yml übereinstimmen)
-        bundle_identifier: ch.greenbase.garantietresor
       vars:
+        BUNDLE_ID: "ch.greenbase.garantietresor"
         XCODE_PROJECT: "GarantieTresor/GarantieTresor.xcodeproj"
         XCODE_SCHEME: "GarantieTresor"
         APP_STORE_APPLE_ID: 6851693154
       xcode: latest
 
     scripts:
+      - name: Keychain & App Store Signing automatisch erstellen/abrufen
+        script: |
+          set -e
+          keychain initialize
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
+
       - name: XcodeGen installieren und Xcode-Projekt erzeugen
         script: |
           set -e
           brew install xcodegen
           cd GarantieTresor
+          sed -i '' "s/CURRENT_PROJECT_VERSION: \"1\"/CURRENT_PROJECT_VERSION: \"${PROJECT_BUILD_NUMBER:-1}\"/" project.yml
           xcodegen generate
 
-      - name: Build-Nummer automatisch hochzählen
-        script: |
-          set -e
-          cd GarantieTresor
-          agvtool new-version -all "${PROJECT_BUILD_NUMBER:-1}"
-
-      - name: Provisioning Profiles & Signing automatisch einrichten
+      - name: Provisioning Profiles auf Xcode-Projekt anwenden
         script: |
           set -e
           xcode-project use-profiles --project "$XCODE_PROJECT"
