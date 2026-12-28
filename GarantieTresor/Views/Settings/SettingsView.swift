@@ -192,10 +192,17 @@ struct SettingsView: View {
     // MARK: - Mitteilungen
 
     private var notificationsSection: some View {
-        Section(String(localized: "Benachrichtigungen")) {
+        Section {
             LabeledContent(String(localized: "Mitteilungsstatus")) {
                 Text(notificationStatusLabel)
                     .foregroundStyle(viewModel.notificationStatus == .authorized ? .green : .secondary)
+            }
+
+            if viewModel.notificationStatus == .authorized {
+                LabeledContent(String(localized: "Geplante Erinnerungen")) {
+                    Text(String(localized: "\(viewModel.pendingNotificationsCount) aktiv"))
+                        .foregroundStyle(.secondary)
+                }
             }
 
             if viewModel.notificationStatus != .authorized {
@@ -205,6 +212,7 @@ struct SettingsView: View {
                             items: allItems,
                             services: services
                         )
+                        await viewModel.refreshStatus(services: services)
                     }
                 } label: {
                     Label(
@@ -215,6 +223,18 @@ struct SettingsView: View {
                     )
                 }
             }
+
+            Button {
+                Task {
+                    await viewModel.sendTestNotification(items: allItems, services: services)
+                }
+            } label: {
+                Label(String(localized: "Test-Mitteilung senden"), systemImage: "bell.and.waves.left.and.right")
+            }
+        } header: {
+            Text(String(localized: "Benachrichtigungen"))
+        } footer: {
+            Text(String(localized: "Erinnert dich automatisch auf iPhone und iPad um 09:00 Uhr (z. B. 30, 7 und 1 Tag vor Ablauf) und zeigt bald ablaufende Garantien als App-Badge."))
         }
     }
 

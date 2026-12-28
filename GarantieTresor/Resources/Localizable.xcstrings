@@ -2500,7 +2500,117 @@
                                                                                             }
                                                                          }
                                                               }
-                                        }
+                                        },
+                    "Mitteilungen wurden nicht erlaubt. Bitte aktiviere sie in den iOS-Einstellungen.":  {
+                                                                                                             "localizations":  {
+                                                                                                                                   "en":  {
+                                                                                                                                              "stringUnit":  {
+                                                                                                                                                                 "state":  "translated",
+                                                                                                                                                                 "value":  "Notifications were not allowed. Please enable them in iOS Settings."
+                                                                                                                                                             }
+                                                                                                                                          }
+                                                                                                                               }
+                                                                                                         },
+                    "Geplante Erinnerungen":  {
+                                                  "localizations":  {
+                                                                        "en":  {
+                                                                                   "stringUnit":  {
+                                                                                                      "state":  "translated",
+                                                                                                      "value":  "Scheduled Reminders"
+                                                                                                  }
+                                                                               }
+                                                                    }
+                                              },
+                    "Mitteilungen sind deaktiviert. Bitte aktiviere sie in den iOS-Einstellungen.":  {
+                                                                                                         "localizations":  {
+                                                                                                                               "en":  {
+                                                                                                                                          "stringUnit":  {
+                                                                                                                                                             "state":  "translated",
+                                                                                                                                                             "value":  "Notifications are disabled. Please enable them in iOS Settings."
+                                                                                                                                                         }
+                                                                                                                                      }
+                                                                                                                           }
+                                                                                                     },
+                    "In 3 Sekunden erscheint eine Apple-Benachrichtigung auf deinem iPhone oder iPad.":  {
+                                                                                                             "localizations":  {
+                                                                                                                                   "en":  {
+                                                                                                                                              "stringUnit":  {
+                                                                                                                                                                 "state":  "translated",
+                                                                                                                                                                 "value":  "An Apple notification will appear on your iPhone or iPad in 3 seconds."
+                                                                                                                                                             }
+                                                                                                                                          }
+                                                                                                                               }
+                                                                                                         },
+                    "Du wirst rechtzeitig vor Ablauf deiner Garantien auf diesem Gerät benachrichtigt.":  {
+                                                                                                              "localizations":  {
+                                                                                                                                    "en":  {
+                                                                                                                                               "stringUnit":  {
+                                                                                                                                                                  "state":  "translated",
+                                                                                                                                                                  "value":  "You will be notified in time before your warranties expire on this device."
+                                                                                                                                                              }
+                                                                                                                                           }
+                                                                                                                                }
+                                                                                                          },
+                    "%lld aktiv":  {
+                                       "localizations":  {
+                                                             "en":  {
+                                                                        "stringUnit":  {
+                                                                                           "state":  "translated",
+                                                                                           "value":  "%lld active"
+                                                                                       }
+                                                                    }
+                                                         }
+                                   },
+                    "GarantieMaster – Erinnerung aktiv":  {
+                                                              "localizations":  {
+                                                                                    "en":  {
+                                                                                               "stringUnit":  {
+                                                                                                                  "state":  "translated",
+                                                                                                                  "value":  "GarantieMaster – Reminders Active"
+                                                                                                              }
+                                                                                           }
+                                                                                }
+                                                          },
+                    "Erinnert dich automatisch auf iPhone und iPad um 09:00 Uhr (z. B. 30, 7 und 1 Tag vor Ablauf) und zeigt bald ablaufende Garantien als App-Badge.":  {
+                                                                                                                                                                             "localizations":  {
+                                                                                                                                                                                                   "en":  {
+                                                                                                                                                                                                              "stringUnit":  {
+                                                                                                                                                                                                                                 "state":  "translated",
+                                                                                                                                                                                                                                 "value":  "Automatically reminds you on iPhone and iPad at 09:00 (e.g. 30, 7, and 1 day before expiration) and shows expiring warranties as an app badge."
+                                                                                                                                                                                                                             }
+                                                                                                                                                                                                          }
+                                                                                                                                                                                               }
+                                                                                                                                                                         },
+                    "Mitteilungen":  {
+                                         "localizations":  {
+                                                               "en":  {
+                                                                          "stringUnit":  {
+                                                                                             "state":  "translated",
+                                                                                             "value":  "Notifications"
+                                                                                         }
+                                                                      }
+                                                           }
+                                     },
+                    "Test-Mitteilung geplant":  {
+                                                    "localizations":  {
+                                                                          "en":  {
+                                                                                     "stringUnit":  {
+                                                                                                        "state":  "translated",
+                                                                                                        "value":  "Test Notification Scheduled"
+                                                                                                    }
+                                                                                 }
+                                                                      }
+                                                },
+                    "Test-Mitteilung senden":  {
+                                                   "localizations":  {
+                                                                         "en":  {
+                                                                                    "stringUnit":  {
+                                                                                                       "state":  "translated",
+                                                                                                       "value":  "Send Test Notification"
+                                                                                                   }
+                                                                                }
+                                                                     }
+                                               }
                 },
     "version":  "1.0"
 }

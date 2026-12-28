@@ -37,6 +37,7 @@ final class SettingsViewModel {
     }
 
     var notificationStatus: UNAuthorizationStatus = .notDetermined
+    var pendingNotificationsCount: Int = 0
     var iCloudAccountState: ICloudAccountState = .checking
     var formattedStorageUsage: String = "–"
 
@@ -69,9 +70,34 @@ final class SettingsViewModel {
 
     func refreshStatus(services: AppServices) async {
         notificationStatus = await services.notifications.authorizationStatus()
+        pendingNotificationsCount = await services.notifications.pendingNotificationCount()
         let bytes = services.fileStorage.totalStorageUsedBytes()
         formattedStorageUsage = ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
         await refreshICloudStatus()
+    }
+
+    func sendTestNotification(items: [WarrantyItem], services: AppServices) async {
+        do {
+            try await services.notifications.sendTestNotification()
+            notificationStatus = await services.notifications.authorizationStatus()
+            let snapshots = items.map(WarrantyReminderSnapshot.init)
+            await services.notifications.rescheduleAllNotifications(for: snapshots)
+            pendingNotificationsCount = await services.notifications.pendingNotificationCount()
+            presentInfoAlert(
+                title: String(localized: "Test-Mitteilung geplant"),
+                message: String(localized: "In 3 Sekunden erscheint eine Apple-Benachrichtigung auf deinem iPhone oder iPad.")
+            )
+        } catch let error as AppError {
+            presentInfoAlert(
+                title: String(localized: "Mitteilungen"),
+                message: error.localizedDescription
+            )
+        } catch {
+            presentInfoAlert(
+                title: String(localized: "Mitteilungen"),
+                message: error.localizedDescription
+            )
+        }
     }
 
     func refreshICloudStatus() async {

@@ -46,12 +46,17 @@ struct RootTabView: View {
                 selectedTab = .dashboard
             }
         }
+        .onChange(of: allItems.count) { _, _ in
+            let snapshots = allItems.map(WarrantyReminderSnapshot.init)
+            Task {
+                await services.notifications.rescheduleAllNotifications(for: snapshots)
+            }
+        }
         .onChange(of: scenePhase) { _, newPhase in
             switch newPhase {
             case .background:
                 appLock.lockIfEnabled()
             case .active:
-                guard !allItems.isEmpty else { return }
                 let snapshots = allItems.map(WarrantyReminderSnapshot.init)
                 Task {
                     await services.notifications.rescheduleAllNotifications(for: snapshots)

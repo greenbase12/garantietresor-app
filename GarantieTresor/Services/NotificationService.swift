@@ -31,12 +31,55 @@ struct WarrantyReminderSnapshot: Sendable {
 final class NotificationService: Sendable {
     private static let warrantyPrefix = "garantietresor.warranty."
     private static let returnPrefix = "garantietresor.return."
+    private static let testNotificationID = "garantiemaster.test.notification"
 
     // MARK: - Berechtigungen
 
     func authorizationStatus() async -> UNAuthorizationStatus {
         let settings = await UNUserNotificationCenter.current().notificationSettings()
         return settings.authorizationStatus
+    }
+
+    /// Anzahl aktuell geplanter Garantie- & Rückgabe-Erinnerungen auf diesem iPhone/iPad.
+    func pendingNotificationCount() async -> Int {
+        let pending = await UNUserNotificationCenter.current().pendingNotificationRequests()
+        return pending.filter {
+            $0.identifier.hasPrefix(Self.warrantyPrefix) || $0.identifier.hasPrefix(Self.returnPrefix)
+        }.count
+    }
+
+    /// Aktualisiert den roten App-Icon-Badge mit der Anzahl bald ablaufender Garantien (<= 30 Tage).
+    func updateAppBadge(expiringSoonCount: Int) async {
+        let status = await authorizationStatus()
+        guard status == .authorized || status == .provisional else { return }
+        try? await UNUserNotificationCenter.current().setBadgeCount(max(0, expiringSoonCount))
+    }
+
+    /// Sendet nach 3 Sekunden eine echte lokale Apple-Test-Mitteilung auf iPhone/iPad.
+    func sendTestNotification() async throws {
+        let status = await authorizationStatus()
+        if status == .notDetermined {
+            let granted = try await requestAuthorization()
+            guard granted else {
+                throw AppError.notificationSchedulingFailed(
+                    String(localized: "Mitteilungen wurden nicht erlaubt. Bitte aktiviere sie in den iOS-Einstellungen.")
+                )
+            }
+        } else if status != .authorized && status != .provisional {
+            throw AppError.notificationSchedulingFailed(
+                String(localized: "Mitteilungen sind deaktiviert. Bitte aktiviere sie in den iOS-Einstellungen.")
+            )
+        }
+
+        let content = UNMutableNotificationContent()
+        content.title = String(localized: "GarantieMaster – Erinnerung aktiv")
+        content.body = String(localized: "Du wirst rechtzeitig vor Ablauf deiner Garantien auf diesem Gerät benachrichtigt.")
+        content.sound = .default
+        content.relevanceScore = 1.0
+
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 3, repeats: false)
+        let request = UNNotificationRequest(identifier: Self.testNotificationID, content: content, trigger: trigger)
+        try await UNUserNotificationCenter.current().add(request)
     }
 
     @discardableResult
@@ -106,6 +149,14 @@ final class NotificationService: Sendable {
         for entry in prioritized {
             try? await center.add(entry.request)
         }
+
+        // App-Icon-Badge auf die Anzahl bald ablaufender Garantien (0...30 Tage) aktualisieren
+        let calendar = Calendar.current
+        let expiringSoonCount = snapshots.filter { snap in
+            let days = now.calendarDays(until: snap.warrantyEndDate, calendar: calendar)
+            return days >= 0 && days <= AppConfiguration.defaultExpiringSoonThresholdDays
+        }.count
+        try? await center.setBadgeCount(expiringSoonCount)
     }
 
     // MARK: - Request-Erstellung
@@ -145,6 +196,7 @@ final class NotificationService: Sendable {
                     offsetDays: offsetDays
                 )
                 content.sound = .default
+                content.relevanceScore = offsetDays <= 7 ? 1.0 : 0.75
                 content.userInfo = ["warrantyItemID": snapshot.itemID.uuidString]
 
                 let components = calendar.dateComponents(
@@ -177,6 +229,7 @@ final class NotificationService: Sendable {
                     ? String(localized: "Die Rückgabefrist für \(displayTitle) endet morgen.")
                     : String(localized: "Die Rückgabefrist für \(displayTitle) endet in \(offsetDays) Tagen.")
                 content.sound = .default
+                content.relevanceScore = offsetDays <= 7 ? 1.0 : 0.75
                 content.userInfo = ["warrantyItemID": snapshot.itemID.uuidString]
 
                 let components = calendar.dateComponents(
