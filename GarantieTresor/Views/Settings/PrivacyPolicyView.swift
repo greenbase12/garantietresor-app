@@ -28,7 +28,7 @@ struct PrivacyPolicyView: View {
 
                     policyBlock(
                         title: String(localized: "4. Kein Tracking & keine Werbung"),
-                        body: String(localized: "GarantieTresor verwendet keine Analyse-SDKs, keine Werbenetzwerke und kein geräteübergreifendes Tracking. In-App-Käufe werden ausschließlich über Apples StoreKit abgewickelt.")
+                        body: String(localized: "GarantieMaster verwendet keine Analyse-SDKs, keine Werbenetzwerke und kein geräteübergreifendes Tracking. In-App-Käufe werden ausschließlich über Apples StoreKit abgewickelt.")
                     )
 
                     policyBlock(

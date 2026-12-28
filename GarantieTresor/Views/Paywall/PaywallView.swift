@@ -1,7 +1,7 @@
 import StoreKit
 import SwiftUI
 
-/// App-Store-konforme StoreKit-2-Paywall für den Einmalkauf „GarantieTresor Pro“.
+/// App-Store-konforme StoreKit-2-Paywall für den Einmalkauf „GarantieMaster Pro“.
 /// Zeigt immer Live-Preise, Lade-/Offline-Zustand und einen klar sichtbaren „Käufe wiederherstellen“-Button.
 struct PaywallView: View {
     @Environment(\.dismiss) private var dismiss
@@ -19,7 +19,7 @@ struct PaywallView: View {
                 .padding(20)
             }
             .background(Color(.systemGroupedBackground))
-            .navigationTitle(String(localized: "GarantieTresor Pro"))
+            .navigationTitle(String(localized: "GarantieMaster Pro"))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -86,10 +86,10 @@ struct PaywallView: View {
             )
 
             PaywallFeatureRow(
-                symbolName: "icloud.fill",
+                symbolName: "externaldrive.badge.checkmark",
                 tint: .teal,
-                title: String(localized: "Optionaler iCloud-Sync"),
-                subtitle: String(localized: "Synchronisiere deine Einträge privat über dein eigenes Apple-iCloud-Konto.")
+                title: String(localized: "Komplettes Daten-Backup"),
+                subtitle: String(localized: "Exportiere jederzeit alle Garantiedaten zusätzlich als strukturiertes JSON-Backup.")
             )
 
             PaywallFeatureRow(

@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>de</string>
 	<key>CFBundleDisplayName</key>
-	<string>GarantieTresor</string>
+	<string>GarantieMaster</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -25,11 +25,15 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>GarantieTresor verwendet die Kamera, um Kassenbons, Rechnungen und Seriennummern lokal auf deinem Gerät zu scannen.</string>
+	<string>GarantieMaster verwendet die Kamera, um Kassenbons, Rechnungen und Seriennummern lokal auf deinem Gerät zu scannen.</string>
 	<key>NSFaceIDUsageDescription</key>
-	<string>GarantieTresor nutzt Face ID, um deine gespeicherten Kassenbons, Rechnungen und Seriennummern optional vor unbefugtem Zugriff zu schützen.</string>
+	<string>GarantieMaster nutzt Face ID, um deine gespeicherten Kassenbons, Rechnungen und Seriennummern optional vor unbefugtem Zugriff zu schützen.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>GarantieTresor greift nur auf ausgewählte Fotos zu, um bestehende Kassenbons oder Produktbilder einem Garantie-Eintrag hinzuzufügen.</string>
+	<string>GarantieMaster greift nur auf ausgewählte Fotos zu, um bestehende Kassenbons oder Produktbilder einem Garantie-Eintrag hinzuzufügen.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

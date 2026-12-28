@@ -1,8 +1,17 @@
+import CloudKit
 import Foundation
 import Observation
 import SwiftData
 import UIKit
 import UserNotifications
+
+enum ICloudAccountState: Equatable {
+    case checking
+    case available
+    case noAccount
+    case restrictedOrUnavailable
+    case disabledByUser
+}
 
 /// Verwaltet Einstellungen, Defaults, Speicherplatz, Backup-Export, Restore & Support.
 @MainActor
@@ -28,6 +37,7 @@ final class SettingsViewModel {
     }
 
     var notificationStatus: UNAuthorizationStatus = .notDetermined
+    var iCloudAccountState: ICloudAccountState = .checking
     var formattedStorageUsage: String = "–"
 
     var isShowingPaywall: Bool = false
@@ -61,6 +71,28 @@ final class SettingsViewModel {
         notificationStatus = await services.notifications.authorizationStatus()
         let bytes = services.fileStorage.totalStorageUsedBytes()
         formattedStorageUsage = ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
+        await refreshICloudStatus()
+    }
+
+    func refreshICloudStatus() async {
+        guard iCloudSyncEnabled else {
+            iCloudAccountState = .disabledByUser
+            return
+        }
+        iCloudAccountState = .checking
+        do {
+            let status = try await CKContainer(identifier: AppConfiguration.cloudKitContainerIdentifier).accountStatus()
+            switch status {
+            case .available:
+                iCloudAccountState = .available
+            case .noAccount:
+                iCloudAccountState = .noAccount
+            default:
+                iCloudAccountState = .restrictedOrUnavailable
+            }
+        } catch {
+            iCloudAccountState = .restrictedOrUnavailable
+        }
     }
 
     func toggleDefaultReminderOffset(_ days: Int) {
@@ -73,18 +105,15 @@ final class SettingsViewModel {
         }
     }
 
-    func setICloudSync(_ enabled: Bool, storeKit: StoreKitService) {
-        if enabled && !storeKit.isProUnlocked {
-            iCloudSyncEnabled = false
-            isShowingPaywall = true
-            return
-        }
-
+    func setICloudSync(_ enabled: Bool) {
         iCloudSyncEnabled = enabled
+        Task {
+            await refreshICloudStatus()
+        }
         presentInfoAlert(
             title: String(localized: "iCloud-Synchronisation"),
             message: enabled
-                ? String(localized: "iCloud-Sync wurde aktiviert. Starte GarantieTresor einmal neu, damit die Synchronisation über dein privates iCloud-Konto beginnt.")
+                ? String(localized: "iCloud-Sync wurde aktiviert. Starte GarantieMaster einmal neu, damit die Synchronisation über dein privates iCloud-Konto beginnt.")
                 : String(localized: "iCloud-Sync wurde deaktiviert. Nach einem Neustart bleiben alle Daten ausschließlich lokal auf diesem Gerät.")
         )
     }
@@ -113,7 +142,7 @@ final class SettingsViewModel {
         case .restored:
             presentInfoAlert(
                 title: String(localized: "Wiederhergestellt"),
-                message: String(localized: "GarantieTresor Pro wurde erfolgreich wiederhergestellt.")
+                message: String(localized: "GarantieMaster Pro wurde erfolgreich wiederhergestellt.")
             )
         case .nothingToRestore:
             presentInfoAlert(

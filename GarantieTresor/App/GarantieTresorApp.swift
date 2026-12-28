@@ -33,7 +33,7 @@ struct GarantieTresorApp: App {
             AppConfiguration.DefaultsKey.defaultReminderOffsetsCSV: WarrantyItem.encodeReminderOffsets(
                 AppConfiguration.defaultReminderOffsetsDays
             ),
-            AppConfiguration.DefaultsKey.iCloudSyncEnabled: false,
+            AppConfiguration.DefaultsKey.iCloudSyncEnabled: true,
             AppConfiguration.DefaultsKey.appLockEnabled: false
         ])
     }
@@ -50,7 +50,7 @@ struct GarantieTresorApp: App {
             let cloudConfig = ModelConfiguration(
                 schema: schema,
                 isStoredInMemoryOnly: false,
-                cloudKitDatabase: .automatic
+                cloudKitDatabase: .private(AppConfiguration.cloudKitContainerIdentifier)
             )
             if let container = try? ModelContainer(for: schema, configurations: [cloudConfig]) {
                 return container

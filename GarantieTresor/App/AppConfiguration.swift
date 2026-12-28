@@ -1,9 +1,12 @@
 import CoreGraphics
 import Foundation
 
-/// Zentrale App-Konfiguration und Konstanten für GarantieTresor.
+/// Zentrale App-Konfiguration und Konstanten für GarantieMaster.
 enum AppConfiguration {
-    static let appName = "GarantieTresor"
+    static let appName = "GarantieMaster"
+
+    /// Privater Apple CloudKit-Container für automatische iCloud-Synchronisation
+    static let cloudKitContainerIdentifier = "iCloud.ch.greenbase.garantietresor"
 
     // MARK: - Freemium & StoreKit 2
     /// Anzahl kostenloser Belege vor der Pro-Paywall

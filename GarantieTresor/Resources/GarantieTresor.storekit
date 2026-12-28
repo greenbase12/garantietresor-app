@@ -20,18 +20,18 @@
       "internalID" : "6500000001",
       "localizations" : [
         {
-          "description" : "Unbegrenzte Belege, PDF-Garantieexport und iCloud-Synchronisation – einmalig zahlen, dauerhaft nutzen.",
-          "displayName" : "GarantieTresor Pro",
+          "description" : "Unbegrenzte Belege, PDF-Garantieexport und JSON-Backup – einmalig zahlen, dauerhaft nutzen.",
+          "displayName" : "GarantieMaster Pro",
           "locale" : "de_DE"
         },
         {
-          "description" : "Unlimited receipts, PDF warranty export, and iCloud sync — pay once, unlock forever.",
-          "displayName" : "GarantieTresor Pro",
+          "description" : "Unlimited receipts, PDF warranty export, and JSON backup — pay once, unlock forever.",
+          "displayName" : "GarantieMaster Pro",
           "locale" : "en_US"
         }
       ],
       "productID" : "ch.greenbase.garantietresor.pro",
-      "referenceName" : "GarantieTresor Pro Lifetime",
+      "referenceName" : "GarantieMaster Pro Lifetime",
       "type" : "NonConsumable"
     }
   ],

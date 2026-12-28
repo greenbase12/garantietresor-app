@@ -9,7 +9,7 @@ enum RestorePurchaseResult: Equatable, Sendable {
     case failed(AppError)
 }
 
-/// StoreKit-2-Service für den Einmalkauf „GarantieTresor Pro“.
+/// StoreKit-2-Service für den Einmalkauf „GarantieMaster Pro“.
 /// Behandelt Transaktions-Updates, JWS-Verifikation, Offline-Zustände und Restore sauber.
 @MainActor
 @Observable
@@ -97,7 +97,7 @@ final class StoreKitService {
                 let transaction = try verify(verification)
                 await transaction.finish()
                 await refreshEntitlements()
-                infoMessage = String(localized: "Vielen Dank! GarantieTresor Pro ist jetzt freigeschaltet.")
+                infoMessage = String(localized: "Vielen Dank! GarantieMaster Pro ist jetzt freigeschaltet.")
                 return true
 
             case .userCancelled:

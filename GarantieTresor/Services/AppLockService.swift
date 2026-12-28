@@ -60,7 +60,7 @@ final class AppLockService {
             }
 
             let authenticated = await evaluateAuthentication(
-                reason: String(localized: "Bestätige deine Identität, um die App-Sperre für GarantieTresor zu aktivieren.")
+                reason: String(localized: "Bestätige deine Identität, um die App-Sperre für GarantieMaster zu aktivieren.")
             )
             guard authenticated else {
                 isLockEnabled = false
@@ -89,7 +89,7 @@ final class AppLockService {
         lastErrorMessage = nil
 
         let success = await evaluateAuthentication(
-            reason: String(localized: "Entsperre GarantieTresor, um deine Belege und Garantien anzuzeigen.")
+            reason: String(localized: "Entsperre GarantieMaster, um deine Belege und Garantien anzuzeigen.")
         )
         if success {
             isLocked = false

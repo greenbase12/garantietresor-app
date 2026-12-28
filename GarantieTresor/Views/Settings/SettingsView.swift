@@ -58,7 +58,7 @@ struct SettingsView: View {
     // MARK: - Pro & Restore
 
     private var proSection: some View {
-        Section(String(localized: "GarantieTresor Pro")) {
+        Section(String(localized: "GarantieMaster Pro")) {
             if storeKit.isProUnlocked {
                 HStack(spacing: 12) {
                     Image(systemName: "checkmark.seal.fill")
@@ -67,7 +67,7 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(String(localized: "Pro aktiv"))
                             .font(.headline)
-                        Text(String(localized: "Unbegrenzte Belege, PDF-Export & iCloud-Sync freigeschaltet."))
+                        Text(String(localized: "Unbegrenzte Belege, PDF-Export & Backup freigeschaltet."))
                             .font(.caption)
                             .foregroundStyle(.secondary)
                     }
@@ -143,7 +143,7 @@ struct SettingsView: View {
         } header: {
             Text(String(localized: "Sicherheit"))
         } footer: {
-            Text(String(localized: "Sperrt GarantieTresor automatisch im Hintergrund und schützt Belege im App-Umschalter."))
+            Text(String(localized: "Sperrt GarantieMaster automatisch im Hintergrund und schützt Belege im App-Umschalter."))
         }
     }
 
@@ -238,20 +238,15 @@ struct SettingsView: View {
             Toggle(
                 isOn: Binding(
                     get: { viewModel.iCloudSyncEnabled },
-                    set: { viewModel.setICloudSync($0, storeKit: storeKit) }
+                    set: { viewModel.setICloudSync($0) }
                 )
             ) {
-                HStack(spacing: 8) {
-                    Label(String(localized: "Privater iCloud-Sync"), systemImage: "icloud")
-                    if !storeKit.isProUnlocked {
-                        Text("PRO")
-                            .font(.caption2.bold())
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(Color.orange.opacity(0.2), in: Capsule())
-                            .foregroundStyle(.orange)
-                    }
-                }
+                Label(String(localized: "Privater iCloud-Sync"), systemImage: "icloud")
+            }
+
+            LabeledContent(String(localized: "iCloud-Status")) {
+                Text(iCloudStatusLabel)
+                    .foregroundStyle(iCloudStatusColor)
             }
 
             Button {
@@ -265,7 +260,30 @@ struct SettingsView: View {
         } header: {
             Text(String(localized: "Daten & Sicherung"))
         } footer: {
-            Text(String(localized: "Alle Belege bleiben standardmäßig lokal auf deinem Gerät. Bei aktiviertem iCloud-Sync nutzt die App ausschließlich deinen privaten Apple-iCloud-Speicher."))
+            Text(String(localized: "Deine Belege und Quittungen werden automatisch verschlüsselt über dein privates Apple-iCloud-Konto gesichert – so bleiben sie auch bei Gerätewechsel oder Neuinstallation erhalten."))
+        }
+    }
+
+    private var iCloudStatusLabel: String {
+        switch viewModel.iCloudAccountState {
+        case .checking:
+            String(localized: "Wird geprüft …")
+        case .available:
+            String(localized: "Aktiv (Privates iCloud-Konto)")
+        case .noAccount:
+            String(localized: "Nicht bei iCloud angemeldet")
+        case .restrictedOrUnavailable:
+            String(localized: "Derzeit nur lokal verfügbar")
+        case .disabledByUser:
+            String(localized: "Aus (Nur lokal)")
+        }
+    }
+
+    private var iCloudStatusColor: Color {
+        switch viewModel.iCloudAccountState {
+        case .available: .green
+        case .noAccount: .orange
+        default: .secondary
         }
     }
 
