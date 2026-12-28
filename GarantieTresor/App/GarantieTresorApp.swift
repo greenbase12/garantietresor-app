@@ -44,7 +44,12 @@ struct GarantieTresorApp: App {
             ReceiptAttachment.self
         ])
 
-        let wantsCloudKit = UserDefaults.standard.bool(forKey: AppConfiguration.DefaultsKey.iCloudSyncEnabled)
+        let isRunningTests = ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+        #if targetEnvironment(simulator)
+        let wantsCloudKit = false
+        #else
+        let wantsCloudKit = !isRunningTests && UserDefaults.standard.bool(forKey: AppConfiguration.DefaultsKey.iCloudSyncEnabled)
+        #endif
 
         if wantsCloudKit {
             let cloudConfig = ModelConfiguration(

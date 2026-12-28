@@ -105,6 +105,10 @@ final class SettingsViewModel {
             iCloudAccountState = .disabledByUser
             return
         }
+        #if targetEnvironment(simulator)
+        iCloudAccountState = .restrictedOrUnavailable
+        return
+        #else
         iCloudAccountState = .checking
         do {
             let status = try await CKContainer(identifier: AppConfiguration.cloudKitContainerIdentifier).accountStatus()
@@ -119,6 +123,7 @@ final class SettingsViewModel {
         } catch {
             iCloudAccountState = .restrictedOrUnavailable
         }
+        #endif
     }
 
     func toggleDefaultReminderOffset(_ days: Int) {
